@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Tabelas\Pages;
 
+use App\Filament\Concerns\ComAbasNoMesmoCard;
 use App\Filament\Resources\Tabelas\Actions\GerarArquivosAction;
 use App\Filament\Resources\Tabelas\TabelaResource;
 use App\Models\est_model_tabela;
@@ -10,17 +11,9 @@ use Filament\Resources\Pages\EditRecord;
 
 class EditTabela extends EditRecord
 {
+    use ComAbasNoMesmoCard;
+
     protected static string $resource = TabelaResource::class;
-
-    public function hasCombinedRelationManagerTabsWithContent(): bool
-    {
-        return true;
-    }
-
-    public function getContentTabLabel(): ?string
-    {
-        return 'Dados';
-    }
 
     protected function getHeaderActions(): array
     {

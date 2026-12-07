@@ -3,12 +3,15 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\PaginaGerenciamento;
+use App\Filament\Resources\Formularios\Pages\CreateFormulario;
+use App\Filament\Resources\Gerenciamentos\Pages\CreateGerenciamento;
+use App\Filament\Resources\Gerenciamentos\Pages\EditGerenciamento;
+use App\Filament\Resources\Gerenciamentos\RelationManagers\BotoesRelationManager;
+use App\Filament\Resources\Gerenciamentos\RelationManagers\CamposRelationManager;
+use App\Filament\Resources\Gerenciamentos\RelationManagers\IconesRelationManager;
+use App\Filament\Resources\Icones\Pages\CreateIcone;
 use App\Filament\Resources\Tabelas\Pages\EditTabela;
 use App\Filament\Resources\Tabelas\RelationManagers\GerenciamentosRelationManager;
-use App\Filament\Resources\Tabelas\Resources\Gerenciamentos\Pages\EditGerenciamento;
-use App\Filament\Resources\Tabelas\Resources\Gerenciamentos\RelationManagers\BotoesRelationManager;
-use App\Filament\Resources\Tabelas\Resources\Gerenciamentos\RelationManagers\CamposRelationManager;
-use App\Filament\Resources\Tabelas\Resources\Gerenciamentos\RelationManagers\IconesRelationManager;
 use App\Http\Controllers\BaseGerenciamento;
 use App\Http\Controllers\ControllerBase;
 use App\Models\est_model_campo;
@@ -62,7 +65,35 @@ class GerenciamentoTest extends TestCase
             ->assertHasNoFormErrors();
 
         $this->assertSame([$sigla->id => 1, $nome->id => 2], $tela->campos()->pluck('ordem', 'campo_id')->all());
-        $this->get("/admin/tabelas/{$tabela->id}/gerenciamentos/{$tela->id}/edit")->assertOk();
+        $this->get("/admin/gerenciamentos/{$tela->id}/edit")->assertOk();
+    }
+
+    public function test_screen_form_and_icon_can_be_created_from_their_own_screens(): void
+    {
+        $tabela = $this->tabelaDeModulos();
+        $modulo = est_model_modulo::factory()->create();
+
+        Livewire::test(CreateGerenciamento::class)
+            ->fillForm(['tabela_id' => $tabela->id, 'nome' => 'avulsa', 'titulo' => 'Avulsa'])
+            ->call('create')
+            ->assertHasNoFormErrors();
+        $tela = $tabela->gerenciamentos()->sole();
+
+        Livewire::test(CreateFormulario::class)
+            ->fillForm(['gerenciamento_id' => $tela->id, 'nome' => 'Cadastro', 'nome_fisico' => 'CADASTRO'])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        Livewire::test(CreateIcone::class)
+            ->fillForm(['gerenciamento_id' => $tela->id, 'modulo_id' => $modulo->id, 'nome' => 'Atalho', 'icone' => 'heroicon-o-star', 'cor' => '#ff0000'])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(['est_gerenciamento_avulsa', 'est_form_avulsa_cadastro', 'Atalho'], [
+            $tela->controller,
+            $tela->formularios()->sole()->controller,
+            $tela->icones()->sole()->nome,
+        ]);
     }
 
     public function test_new_button_requires_a_selection_and_rejects_a_group_of_another_screen(): void

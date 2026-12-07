@@ -12,8 +12,9 @@ use App\Models\est_model_tabela;
 use Illuminate\Database\Seeder;
 
 /**
- * Telas prontas das tabelas do sistema: gerenciamento, formulário, botão
- * "Visualizar" e o ícone no módulo Operacional. Depende do EstruturaSeeder.
+ * Telas prontas das tabelas do sistema: gerenciamento, formulário e botão
+ * "Visualizar". Só as de ICONES ganham um ícone, no módulo Estrutura (que abre o
+ * cadastro do Filament). Depende do EstruturaSeeder.
  *
  * Uma tela que já existe não é alterada, para não desfazer ajustes feitos nela.
  * Os controllers destas telas são versionados em app/Http/Controllers.
@@ -21,34 +22,46 @@ use Illuminate\Database\Seeder;
 class TelasDaEstruturaSeeder extends Seeder
 {
     /**
-     * Formato: tabela => [título, ícone, cor].
+     * Formato: tabela => título.
      *
-     * @var array<string, array{string, string, string}>
+     * @var array<string, string>
      */
     public const TELAS = [
-        'modulo' => ['Módulos', 'heroicon-o-squares-2x2', '#6366f1'],
-        'tabela' => ['Tabelas', 'heroicon-o-table-cells', '#0ea5e9'],
-        'campo' => ['Campos', 'heroicon-o-bars-3-bottom-left', '#14b8a6'],
-        'gerenciamento' => ['Gerenciamentos', 'heroicon-o-queue-list', '#22c55e'],
-        'gerenciamento_icone' => ['Ícones', 'heroicon-o-sparkles', '#eab308'],
-        'gerenciamento_campo' => ['Colunas das telas', 'heroicon-o-view-columns', '#f59e0b'],
-        'gerenciamento_filtro' => ['Filtros das telas', 'heroicon-o-funnel', '#f97316'],
-        'gerenciamento_grupo_botao' => ['Grupos de botões das telas', 'heroicon-o-rectangle-group', '#ef4444'],
-        'gerenciamento_botao' => ['Botões das telas', 'heroicon-o-cursor-arrow-rays', '#ec4899'],
-        'formulario' => ['Formulários', 'heroicon-o-document-text', '#a855f7'],
-        'formulario_tab' => ['Tab pages', 'heroicon-o-folder', '#8b5cf6'],
-        'formulario_grupo_campo' => ['Grupos de componentes', 'heroicon-o-square-3-stack-3d', '#3b82f6'],
-        'formulario_campo' => ['Componentes', 'heroicon-o-puzzle-piece', '#06b6d4'],
-        'formulario_grupo_botao' => ['Grupos de botões dos formulários', 'heroicon-o-rectangle-stack', '#10b981'],
-        'formulario_botao' => ['Botões dos formulários', 'heroicon-o-play', '#84cc16'],
+        'modulo' => 'Módulos',
+        'tabela' => 'Tabelas',
+        'campo' => 'Campos',
+        'gerenciamento' => 'Gerenciamentos',
+        'gerenciamento_icone' => 'Ícones',
+        'gerenciamento_campo' => 'Colunas das telas',
+        'gerenciamento_filtro' => 'Filtros das telas',
+        'gerenciamento_grupo_botao' => 'Grupos de botões das telas',
+        'gerenciamento_botao' => 'Botões das telas',
+        'formulario' => 'Formulários',
+        'formulario_tab' => 'Tab pages',
+        'formulario_grupo_campo' => 'Grupos de componentes',
+        'formulario_campo' => 'Componentes',
+        'formulario_grupo_botao' => 'Grupos de botões dos formulários',
+        'formulario_botao' => 'Botões dos formulários',
+    ];
+
+    /**
+     * Formato: tabela => [ícone, cor].
+     *
+     * @var array<string, array{string, string}>
+     */
+    public const ICONES = [
+        'tabela' => ['heroicon-o-table-cells', '#0ea5e9'],
+        'gerenciamento' => ['heroicon-o-queue-list', '#22c55e'],
+        'gerenciamento_icone' => ['heroicon-o-sparkles', '#eab308'],
+        'formulario' => ['heroicon-o-document-text', '#a855f7'],
     ];
 
     public function run(): void
     {
-        $modulo = est_model_modulo::query()->where('sigla', est_model_modulo::SIGLA_OPERACIONAL)->first();
+        $modulo = est_model_modulo::query()->where('sigla', est_model_modulo::SIGLA_ESTRUTURA)->first();
         $tabelas = est_model_tabela::query()->where('sigla', 'est')->where('padrao', true)->get()->keyBy('nome');
 
-        foreach (self::TELAS as $nome => [$titulo, $icone, $cor]) {
+        foreach (self::TELAS as $nome => $titulo) {
             $tabela = $tabelas->get($nome);
 
             if ($tabela === null || $tabela->gerenciamentos()->where('nome', $nome)->exists()) {
@@ -71,8 +84,9 @@ class TelasDaEstruturaSeeder extends Seeder
                 'ordem' => 1,
             ]);
 
-            // O módulo pode ter sido excluído de propósito.
-            if ($modulo !== null) {
+            if ($modulo !== null && isset(self::ICONES[$nome])) {
+                [$icone, $cor] = self::ICONES[$nome];
+
                 $tela->icones()->create(['modulo_id' => $modulo->id, 'nome' => $titulo, 'icone' => $icone, 'cor' => $cor]);
             }
         }

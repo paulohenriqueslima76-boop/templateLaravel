@@ -2,12 +2,14 @@
 
 namespace App\Filament\Resources\Tabelas\RelationManagers;
 
-use App\Filament\Resources\Tabelas\Resources\Gerenciamentos\GerenciamentoResource;
+use App\Filament\Resources\Gerenciamentos\GerenciamentoResource;
+use App\Filament\Resources\Gerenciamentos\Schemas\GerenciamentoForm;
 use App\Models\est_model_gerenciamento;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -20,7 +22,10 @@ class GerenciamentosRelationManager extends RelationManager
 
     protected static ?string $title = 'Gerenciamento';
 
-    protected static ?string $relatedResource = GerenciamentoResource::class;
+    public function form(Schema $schema): Schema
+    {
+        return GerenciamentoForm::configure($schema);
+    }
 
     public function table(Table $table): Table
     {
@@ -34,13 +39,10 @@ class GerenciamentosRelationManager extends RelationManager
             ->emptyStateHeading('Nenhuma tela de gerenciamento')
             ->headerActions([
                 CreateAction::make()
-                    ->successRedirectUrl(fn (est_model_gerenciamento $record): string => GerenciamentoResource::getUrl('edit', [
-                        'tabela' => $record->tabela_id,
-                        'record' => $record,
-                    ])),
+                    ->successRedirectUrl(fn (est_model_gerenciamento $record): string => GerenciamentoResource::getUrl('edit', ['record' => $record])),
             ])
             ->recordActions([
-                EditAction::make(),
+                EditAction::make()->url(fn (est_model_gerenciamento $record): string => GerenciamentoResource::getUrl('edit', ['record' => $record])),
                 DeleteAction::make(),
             ]);
     }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Filament\Forms\Components;
 
-use App\Filament\Actions\PopupDeTela;
 use App\Filament\Forms\SelecionarRegistroLigado;
 use App\Filament\Pages\PaginaGerenciamento;
 use App\Models\est_model_campo;
@@ -16,6 +15,7 @@ use Filament\Forms\Components\Contracts\HasAffixes as HasAffixesContract;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\TableSelect;
 use Filament\Support\Icons\Heroicon;
+use Livewire\Component;
 
 /**
  * Chave estrangeira: guarda o valor da ligação e mostra a tradução do registro.
@@ -60,7 +60,7 @@ class CampoFk extends Field implements HasAffixesContract
         });
 
         $this->suffixActions([
-            PopupDeTela::configurar(Action::make('irParaRegistro'), fn (CampoFk $component): ?string => $component->urlDoGerenciamento())
+            Action::make('irParaRegistro')
                 ->label('Abrir no gerenciamento')
                 ->icon(Heroicon::ArrowUp)
                 ->visible(fn (CampoFk $component): bool => filled($component->getState()))
@@ -68,7 +68,7 @@ class CampoFk extends Field implements HasAffixesContract
                 ->tooltip(fn (CampoFk $component): string => $component->urlDoGerenciamento() === null
                     ? 'Não há gerenciamento disponível para a tabela ligada.'
                     : 'Abrir no gerenciamento')
-                ->modalHeading(fn (CampoFk $component): string => "{$component->getLabel()}: {$component->getTraducao()}"),
+                ->action(fn (CampoFk $component, Component $livewire) => $livewire->dispatch('abrir-janela', url: $component->urlDoGerenciamento())),
 
             Action::make('limpar')
                 ->label('Limpar')
@@ -131,6 +131,6 @@ class CampoFk extends Field implements HasAffixesContract
 
         return $tela === null || $chave === null
             ? null
-            : PaginaGerenciamento::getUrl(['gerenciamento' => $tela->id, 'registro' => $chave, 'popup' => 1]);
+            : PaginaGerenciamento::getUrl(['gerenciamento' => $tela->id, 'registro' => $chave]);
     }
 }

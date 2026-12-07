@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Filament\Pages\PaginaFormulario;
 use App\Filament\Pages\PaginaGerenciamento;
 use App\Models\est_model_gerenciamento;
+use App\Models\est_model_gerenciamento_icone;
 use App\Models\est_model_tabela;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -12,6 +13,7 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use RuntimeException;
 use Tests\TestCase;
@@ -47,7 +49,7 @@ class DatabaseSeederTest extends TestCase
         $this->assertTrue(Hash::check('trocada-depois', User::query()->sole()->password));
     }
 
-    public function test_fresh_install_has_every_system_screen_working_inside_operacional(): void
+    public function test_fresh_install_has_every_system_screen_working(): void
     {
         $this->seed();
         Filament::setCurrentPanel('admin');
@@ -56,21 +58,41 @@ class DatabaseSeederTest extends TestCase
         $telas = est_model_gerenciamento::query()->with(['tabela', 'formularios', 'icones.modulo'])->get();
         $this->assertCount(est_model_tabela::query()->count(), $telas);
 
-        $pagina = $this->get('/admin/modulo/OPE')->assertOk();
-
         foreach ($telas as $tela) {
             $formulario = $tela->formularios->sole();
-            $icone = $tela->icones->sole();
             $registro = $tela->tabela->classeDoModel()::query()->first();
 
-            $this->assertSame('OPE', $icone->modulo->sigla);
             $this->assertNotNull($tela->controlador(), $tela->controller);
             $this->assertNotNull($formulario->controlador(), $formulario->controller);
-            $pagina->assertSee($icone->nome);
 
             Livewire::test(PaginaGerenciamento::class, ['gerenciamento' => $tela->id])->assertOk();
             Livewire::test(PaginaFormulario::class, ['formulario' => $formulario->id, 'registro' => $registro?->getKey()])->assertOk();
         }
+    }
+
+    public function test_only_four_system_screens_get_an_icon_and_all_inside_estrutura(): void
+    {
+        $this->seed();
+        $this->actingAs(User::query()->sole());
+
+        $icones = est_model_gerenciamento_icone::query()->with('modulo')->orderBy('id')->get();
+
+        $this->assertSame(['Tabelas', 'Gerenciamentos', 'Ícones', 'Formulários'], $icones->pluck('nome')->all());
+        $this->assertSame(['EST'], $icones->pluck('modulo.sigla')->unique()->values()->all());
+
+        $pagina = $this->get('/admin/modulo/EST')->assertOk()->assertSeeInOrder(['Tabelas', 'Gerenciamentos', 'Ícones', 'Formulários']);
+
+        // Os ícones abrem os cadastros do Filament, que já estão no menu: nada se repete.
+        foreach (['tabelas', 'gerenciamentos', 'icones', 'formularios'] as $cadastro) {
+            $pagina->assertSee('href="'.url("/admin/{$cadastro}").'"', false);
+            $this->get("/admin/{$cadastro}")->assertOk();
+            $this->get("/admin/{$cadastro}/create")->assertOk();
+        }
+
+        $menu = Str::between($pagina->getContent(), 'fi-sidebar-nav', '</nav>');
+        $this->assertSame(1, preg_match_all('/>\s*Tabelas\s*</', $menu));
+        $this->assertSame(1, preg_match_all('/>\s*Formulários\s*</', $menu));
+        $this->assertSame(1, preg_match_all('/>\s*Gerenciamentos\s*</', $menu));
     }
 
     public function test_seeding_again_does_not_duplicate_the_structure(): void

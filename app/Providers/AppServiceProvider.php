@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Filament\Janelas;
 use App\Http\Middleware\EnsureSessionBelongsToTenant;
 use App\Http\Responses\LoginResponse;
 use App\Policies\RolePolicy;
@@ -10,7 +11,6 @@ use Filament\View\PanelsRenderHook;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\HtmlString;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Permission\Models\Role;
 
@@ -38,10 +38,12 @@ class AppServiceProvider extends ServiceProvider
         // não é descoberta automaticamente.
         Gate::policy(Role::class, RolePolicy::class);
 
-        // Pinta o ícone de cada módulo no menu lateral com a cor cadastrada.
+        Janelas::registrar();
+
+        // Ajustes de visual dos dois painéis.
         FilamentView::registerRenderHook(
             PanelsRenderHook::HEAD_END,
-            fn (): HtmlString => new HtmlString('<style>.modulo-grupo > .fi-sidebar-group-btn > .fi-icon { color: var(--modulo-cor); }</style>'),
+            fn (): string => view('filament.tema')->render(),
         );
     }
 }

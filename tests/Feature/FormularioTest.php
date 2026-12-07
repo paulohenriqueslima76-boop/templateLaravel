@@ -8,11 +8,12 @@ use App\Enums\TipoComponente;
 use App\Filament\Forms\SelecionarRegistroLigado;
 use App\Filament\Pages\PaginaFormulario;
 use App\Filament\Pages\PaginaGerenciamento;
-use App\Filament\Resources\Tabelas\Resources\Gerenciamentos\Pages\EditGerenciamento;
-use App\Filament\Resources\Tabelas\Resources\Gerenciamentos\RelationManagers\BotoesRelationManager;
-use App\Filament\Resources\Tabelas\Resources\Gerenciamentos\RelationManagers\CamposRelationManager;
-use App\Filament\Resources\Tabelas\Resources\Gerenciamentos\Resources\Formularios\Pages\EditFormulario;
-use App\Filament\Resources\Tabelas\Resources\Gerenciamentos\Resources\Formularios\RelationManagers\ComponentesRelationManager;
+use App\Filament\Resources\Formularios\Pages\EditFormulario;
+use App\Filament\Resources\Formularios\RelationManagers\ComponentesRelationManager;
+use App\Filament\Resources\Formularios\RelationManagers\TabsRelationManager;
+use App\Filament\Resources\Gerenciamentos\Pages\EditGerenciamento;
+use App\Filament\Resources\Gerenciamentos\RelationManagers\BotoesRelationManager;
+use App\Filament\Resources\Gerenciamentos\RelationManagers\CamposRelationManager;
 use App\Http\Controllers\BaseForm;
 use App\Http\Controllers\ControllerBase;
 use App\Models\est_model_campo;
@@ -122,6 +123,15 @@ class FormularioTest extends TestCase
         $this->assertSame(0, $this->cidades()->count());
     }
 
+    public function test_every_form_has_the_general_tab_and_no_other_can_take_its_name(): void
+    {
+        $this->get("/admin/formulario/{$this->formulario->id}")->assertOk()->assertSeeInOrder(['Geral', 'Rótulo NOME']);
+
+        Livewire::test(TabsRelationManager::class, ['ownerRecord' => $this->formulario, 'pageClass' => EditFormulario::class])
+            ->callAction(TestAction::make(CreateAction::class)->table(), ['nome' => 'geral'])
+            ->assertHasFormErrors(['nome']);
+    }
+
     public function test_form_shows_tab_pages_and_component_groups(): void
     {
         $this->formulario->update(['nome' => 'Cadastro de cidade']);
@@ -131,7 +141,7 @@ class FormularioTest extends TestCase
 
         $this->get("/admin/formulario/{$this->formulario->id}")
             ->assertOk()
-            ->assertSeeInOrder(['Rótulo NOME', 'Dados gerais', 'Localização', 'Rótulo UF_ID']);
+            ->assertSeeInOrder(['Geral', 'Dados gerais', 'Rótulo NOME', 'Localização', 'Rótulo UF_ID']);
     }
 
     public function test_form_button_waits_for_a_saved_record_and_receives_it(): void
@@ -147,62 +157,54 @@ class FormularioTest extends TestCase
             ->assertSchemaStateSet(['CAPITAL' => true]);
     }
 
-    public function test_grid_button_opens_the_form_in_a_popup_blank_or_with_the_selected_record(): void
+    public function test_grid_button_asks_for_a_window_with_a_blank_form_or_the_selected_record(): void
     {
         $dados = ['action' => null, 'formulario_id' => $this->formulario->id];
         $novo = est_model_gerenciamento_botao::factory()->for($this->tela, 'gerenciamento')->create([...$dados, 'obrigatorio_selecao' => false]);
         $editar = est_model_gerenciamento_botao::factory()->for($this->tela, 'gerenciamento')->create($dados);
         $cidade = $this->cidades()->create(['NOME' => 'Recife']);
-        $url = fn (array $parametros): string => 'src="'.e(PaginaFormulario::getUrl(['formulario' => $this->formulario->id, ...$parametros])).'"';
-
-        $emBranco = $this->abrirGrid()->selectTableRecords([$cidade])->mountAction(TestAction::make("botao_{$novo->id}")->table());
-        $this->assertStringContainsString($url(['popup' => 1]), $emBranco->effects['partials']['action-modals']);
-
-        $doRegistro = $this->abrirGrid()->selectTableRecords([$cidade])->mountAction(TestAction::make("botao_{$editar->id}")->table());
-        $this->assertStringContainsString($url(['registro' => $cidade->id, 'popup' => 1]), $doRegistro->effects['partials']['action-modals']);
 
         $this->abrirGrid()
-            ->mountAction(TestAction::make("botao_{$editar->id}")->table())
+            ->selectTableRecords([$cidade])
+            ->callAction(TestAction::make("botao_{$novo->id}")->table())
+            ->assertDispatched('abrir-janela', url: PaginaFormulario::getUrl(['formulario' => $this->formulario->id]));
+
+        $this->abrirGrid()
+            ->selectTableRecords([$cidade])
+            ->callAction(TestAction::make("botao_{$editar->id}")->table())
+            ->assertDispatched('abrir-janela', url: PaginaFormulario::getUrl(['formulario' => $this->formulario->id, 'registro' => $cidade->id]));
+
+        $this->abrirGrid()
+            ->callAction(TestAction::make("botao_{$editar->id}")->table())
             ->assertNotified('Selecione um registro.')
-            ->assertSet('mountedActions', []);
+            ->assertNotDispatched('abrir-janela');
     }
 
-    public function test_form_in_a_popup_keeps_its_buttons_and_edits_the_record_it_created(): void
+    public function test_form_tells_the_window_bar_how_to_save_and_when_it_saved(): void
     {
-        est_model_formulario_botao::factory()->for($this->formulario, 'formulario')->create(['titulo' => 'Botão do topo']);
+        $this->get("/admin/formulario/{$this->formulario->id}")
+            ->assertSee("janelaDeFormulario(\$wire, 'salvar')", false);
 
-        $this->get("/admin/formulario/{$this->formulario->id}?popup=1")
-            ->assertOk()
-            ->assertSee('Botão do topo')
-            ->assertDontSee('Voltar');
+        $this->abrirFormulario()
+            ->fillForm(['NOME' => str_repeat('a', 256)])
+            ->call('salvar')
+            ->assertNotDispatched('janela-salva');
 
-        $formulario = Livewire::withQueryParams(['popup' => 1])
-            ->test(PaginaFormulario::class, ['formulario' => $this->formulario->id])
+        $this->abrirFormulario()
             ->fillForm(['NOME' => 'Recife'])
             ->call('salvar')
-            ->assertNoRedirect()
-            ->fillForm(['NOME' => 'Olinda'])
-            ->call('salvar')
-            ->assertHasNoFormErrors();
-
-        $this->assertSame('Olinda', $this->cidades()->sole()->NOME);
-        $formulario->assertSet('registroId', (string) $this->cidades()->sole()->id);
+            ->assertDispatched('janela-salva');
     }
 
-    public function test_popup_screen_has_no_menu_and_shows_only_the_requested_record(): void
+    public function test_filtered_screen_shows_only_the_requested_record(): void
     {
         $this->tela->campos()->create(['campo_id' => $this->campo('NOME')->id]);
         $recife = $this->cidades()->create(['NOME' => 'Recife']);
         $olinda = $this->cidades()->create(['NOME' => 'Olinda']);
 
-        $this->get("/admin/gerenciamento/{$this->tela->id}")->assertSee('fi-sidebar-nav', false);
-        $this->get("/admin/gerenciamento/{$this->tela->id}?popup=1&registro={$recife->id}")
-            ->assertOk()
-            ->assertDontSee('fi-sidebar-nav', false)
-            ->assertSee('Mostrar todos');
-
-        Livewire::withQueryParams(['popup' => 1, 'registro' => $recife->id])
+        Livewire::withQueryParams(['registro' => $recife->id])
             ->test(PaginaGerenciamento::class, ['gerenciamento' => $this->tela->id])
+            ->assertSee('Mostrar todos')
             ->assertCanSeeTableRecords([$recife])
             ->assertCanNotSeeTableRecords([$olinda])
             ->call('mostrarTodos')
@@ -312,7 +314,7 @@ class FormularioTest extends TestCase
         $botao = $this->tela->botoes()->sole();
         $this->assertSame([$this->formulario->id, null, false], [$botao->formulario_id, $botao->action, $botao->multiplo]);
 
-        $this->get("/admin/tabelas/{$this->cidade->id}/gerenciamentos/{$this->tela->id}/formularios/{$this->formulario->id}/edit")->assertOk();
+        $this->get("/admin/formularios/{$this->formulario->id}/edit")->assertOk();
     }
 
     public function test_required_component_blocks_saving_a_blank_value(): void
@@ -424,7 +426,7 @@ class FormularioTest extends TestCase
             ->assertSee('Pernambuco - PE');
     }
 
-    public function test_filled_foreign_key_opens_the_filtered_screen_in_a_popup_and_can_be_cleared(): void
+    public function test_filled_foreign_key_asks_for_a_window_with_the_filtered_screen_and_can_be_cleared(): void
     {
         $uf = $this->uf('Pernambuco', 'PE');
         $cidade = $this->cidades()->create(['UF_ID' => $uf->id]);
@@ -435,14 +437,9 @@ class FormularioTest extends TestCase
 
         $telaDeUf = est_model_gerenciamento::factory()->for($this->campo('UF_ID')->tabelaLigacao, 'tabela')->create();
 
-        $formulario = $this->abrirFormulario($cidade->id)->mountAction($this->acaoDaFk('irParaRegistro'));
-        $url = PaginaGerenciamento::getUrl(['gerenciamento' => $telaDeUf->id, 'registro' => $uf->id, 'popup' => 1]);
-        $this->assertStringContainsString('src="'.e($url).'"', $formulario->effects['partials']['action-modals']);
-
-        // O que foi alterado no pop-up aparece quando ele é fechado.
-        $uf->update(['NOME' => 'Pernambuco Novo']);
-        $formulario->unmountAction()
-            ->assertSee('Pernambuco Novo - PE')
+        $this->abrirFormulario($cidade->id)
+            ->callAction($this->acaoDaFk('irParaRegistro'))
+            ->assertDispatched('abrir-janela', url: PaginaGerenciamento::getUrl(['gerenciamento' => $telaDeUf->id, 'registro' => $uf->id]))
             ->callAction($this->acaoDaFk('limpar'))
             ->assertSchemaStateSet(['UF_ID' => null])
             ->assertActionVisible($this->acaoDaFk('buscar'));

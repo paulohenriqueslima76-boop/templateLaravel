@@ -156,8 +156,8 @@ class EstruturaSeeder extends Seeder
     }
 
     /**
-     * Estrutura guarda os cadastros do próprio sistema; Operacional recebe os
-     * ícones das telas.
+     * Estrutura guarda os cadastros e as telas do próprio sistema; Operacional é
+     * para as telas de uso do dia a dia, e começa vazio.
      */
     private function modulos(): void
     {

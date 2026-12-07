@@ -140,4 +140,19 @@ class ModuloTest extends TestCase
     {
         return User::factory()->create()->assignRole('super_admin');
     }
+
+    public function test_filament_forms_tell_the_window_bar_how_to_save_and_when_they_saved(): void
+    {
+        $this->actingAs($this->superAdmin());
+        $modulo = est_model_modulo::factory()->create();
+
+        $this->get('/admin/modulos')->assertOk()->assertSee('window.janelasConfig', false)->assertSee('id="janelas-modelo-item"', false)->assertDontSee('x-data="janelaDeFormulario', false);
+        $this->get('/admin/modulos/create')->assertSee("janelaDeFormulario(\$wire, 'create')", false);
+        $this->get("/admin/modulos/{$modulo->id}/edit")->assertSee("janelaDeFormulario(\$wire, 'save')", false);
+
+        Livewire::test(EditModulo::class, ['record' => $modulo->id])
+            ->fillForm(['nome' => 'Outro nome'])
+            ->call('save')
+            ->assertDispatched('janela-salva');
+    }
 }

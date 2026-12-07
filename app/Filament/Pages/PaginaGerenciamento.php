@@ -7,9 +7,7 @@ namespace App\Filament\Pages;
 use App\Actions\ExecutarBotao;
 use App\Enums\TipoCampo;
 use App\Exceptions\ExecucaoDeBotaoException;
-use App\Filament\Actions\PopupDeTela;
 use App\Filament\Concerns\MontaBotoesDoTopo;
-use App\Filament\Concerns\PodeAbrirEmPopup;
 use App\Models\est_model_campo;
 use App\Models\est_model_gerenciamento;
 use App\Models\est_model_gerenciamento_botao;
@@ -29,6 +27,7 @@ use Filament\Navigation\NavigationItem;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Panel;
+use Filament\Resources\Resource;
 use Filament\Tables\Columns\Column;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -51,7 +50,7 @@ use Livewire\Attributes\Locked;
  */
 class PaginaGerenciamento extends Page implements HasTable
 {
-    use HasPageShield, InteractsWithTable, MontaBotoesDoTopo, PodeAbrirEmPopup;
+    use HasPageShield, InteractsWithTable, MontaBotoesDoTopo;
 
     protected string $view = 'filament.pages.pagina-gerenciamento';
 
@@ -80,19 +79,50 @@ class PaginaGerenciamento extends Page implements HasTable
     }
 
     /**
-     * Cada ícone de uma tela pronta entra no menu, dentro do módulo escolhido.
+     * Cada ícone de uma tela pronta entra no menu, dentro do módulo escolhido,
+     * menos quando ele abre um cadastro que já está no menu desse módulo.
      * O item fica sem desenho porque o Filament não permite ícone no grupo (o
      * módulo) e nos itens ao mesmo tempo: o desenho aparece na página do módulo.
      */
     public static function registerNavigationItems(): void
     {
         Filament::getCurrentOrDefaultPanel()->navigationItems(static::iconesDoMenu()
+            ->reject(function (est_model_gerenciamento_icone $icone): bool {
+                $cadastro = static::cadastroDoIcone($icone);
+
+                return $cadastro !== null
+                    && in_array($cadastro, PaginaModulo::cadastros(Filament::getCurrentOrDefaultPanel()), true)
+                    && $cadastro::siglaDoModulo() === $icone->modulo->sigla;
+            })
             ->map(fn (est_model_gerenciamento_icone $icone): NavigationItem => NavigationItem::make("icone-{$icone->id}")
                 ->label($icone->nome)
                 ->group($icone->modulo->nome)
-                ->url(static::getUrl(['gerenciamento' => $icone->gerenciamento_id]))
+                ->url(static::urlDoIcone($icone))
                 ->isActiveWhen(fn (): bool => (string) request()->route('gerenciamento') === (string) $icone->gerenciamento_id))
             ->all());
+    }
+
+    /**
+     * Tabelas do sistema que têm cadastro próprio no Filament são abertas por
+     * ele, que permite criar e editar; as demais, pela tela do gerenciamento.
+     */
+    public static function urlDoIcone(est_model_gerenciamento_icone $icone): string
+    {
+        $cadastro = static::cadastroDoIcone($icone);
+
+        return $cadastro === null
+            ? static::getUrl(['gerenciamento' => $icone->gerenciamento_id])
+            : $cadastro::getUrl();
+    }
+
+    /**
+     * @return class-string<resource>|null
+     */
+    private static function cadastroDoIcone(est_model_gerenciamento_icone $icone): ?string
+    {
+        $tabela = $icone->gerenciamento->tabela;
+
+        return $tabela->padrao ? Filament::getModelResource($tabela->classeDoModel()) : null;
     }
 
     /**
@@ -109,9 +139,15 @@ class PaginaGerenciamento extends Page implements HasTable
         return est_model_gerenciamento_icone::query()
             ->with(['modulo', 'gerenciamento.tabela'])
             ->whereIn('modulo_id', est_model_modulo::query()->visiveisNoContexto()->select('id'))
-            ->orderBy('nome')
+            ->orderBy('id')
             ->get()
             ->filter(fn (est_model_gerenciamento_icone $icone): bool => $icone->gerenciamento->motivoIndisponivel() === null)
+            // Sem permissão no cadastro, o ícone dele não aparece.
+            ->filter(function (est_model_gerenciamento_icone $icone): bool {
+                $cadastro = static::cadastroDoIcone($icone);
+
+                return $cadastro === null || $cadastro::canAccess();
+            })
             ->values()
             ->toBase();
     }
@@ -374,25 +410,23 @@ class PaginaGerenciamento extends Page implements HasTable
     }
 
     /**
-     * Abre o formulário num pop-up: com seleção obrigatória, o registro marcado;
-     * sem ela, em branco para um registro novo.
+     * Abre o formulário em outra janela: com seleção obrigatória, o registro
+     * marcado; sem ela, em branco para um registro novo.
      */
     private function botaoDeFormulario(Action $action, est_model_gerenciamento_botao $botao): Action
     {
-        $action
-            ->modalHeading($botao->titulo)
-            ->mountUsing(function (Action $action, EloquentCollection $selectedRecords) use ($botao): void {
-                if (($motivo = $botao->motivoDeRecusa($selectedRecords->count())) !== null) {
-                    Notification::make()->danger()->title($motivo)->send();
-                    $action->cancel();
-                }
-            });
+        return $action->action(function (EloquentCollection $selectedRecords) use ($botao): void {
+            if (($motivo = $botao->motivoDeRecusa($selectedRecords->count())) !== null) {
+                Notification::make()->danger()->title($motivo)->send();
 
-        return PopupDeTela::configurar($action, fn (EloquentCollection $selectedRecords): string => PaginaFormulario::getUrl(array_filter([
-            'formulario' => $botao->formulario_id,
-            'registro' => $botao->obrigatorio_selecao ? $selectedRecords->first()?->getKey() : null,
-            'popup' => 1,
-        ])));
+                return;
+            }
+
+            $this->dispatch('abrir-janela', url: PaginaFormulario::getUrl(array_filter([
+                'formulario' => $botao->formulario_id,
+                'registro' => $botao->obrigatorio_selecao ? $selectedRecords->first()?->getKey() : null,
+            ])));
+        });
     }
 
     /**

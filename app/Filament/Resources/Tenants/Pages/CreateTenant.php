@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Tenants\Pages;
 
+use App\Filament\Concerns\ComAbaGeral;
 use App\Filament\Resources\Tenants\TenantResource;
 use App\Models\Tenant;
 use App\Models\User;
@@ -12,6 +13,8 @@ use Spatie\Permission\Models\Role;
 
 class CreateTenant extends CreateRecord
 {
+    use ComAbaGeral;
+
     protected static string $resource = TenantResource::class;
 
     protected function handleRecordCreation(array $data): Model

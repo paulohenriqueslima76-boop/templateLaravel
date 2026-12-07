@@ -31,6 +31,8 @@ class TabelaResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'nome';
 
+    protected static ?int $navigationSort = 2;
+
     public static function siglaDoModulo(): string
     {
         return est_model_modulo::SIGLA_ESTRUTURA;

@@ -56,6 +56,22 @@ class TabelaTest extends TestCase
         }
     }
 
+    public function test_edit_and_create_pages_keep_their_tabs_in_one_card_starting_with_geral(): void
+    {
+        $this->actingAs(User::factory()->create()->assignRole('super_admin'));
+        $tabela = est_model_tabela::query()->orderBy('id')->first();
+
+        $this->get("/admin/tabelas/{$tabela->id}/edit")
+            ->assertOk()
+            ->assertSee('fi-sc-tabs fi-contained', false)
+            ->assertSeeInOrder(['Geral', 'Campos', 'Tradução', 'Gerenciamento']);
+
+        $this->get('/admin/tabelas/create')
+            ->assertOk()
+            ->assertSee('fi-sc-tabs fi-contained', false)
+            ->assertSee('Geral');
+    }
+
     public function test_menu_shows_the_tables_screen_inside_estrutura(): void
     {
         $this->actingAs($this->superAdmin());

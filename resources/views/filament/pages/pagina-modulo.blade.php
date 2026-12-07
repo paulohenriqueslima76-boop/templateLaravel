@@ -19,7 +19,7 @@
             @foreach ($this->icones as $icone)
                 <a
                     wire:key="icone-{{ $icone->id }}"
-                    href="{{ \App\Filament\Pages\PaginaGerenciamento::getUrl(['gerenciamento' => $icone->gerenciamento_id]) }}"
+                    href="{{ \App\Filament\Pages\PaginaGerenciamento::urlDoIcone($icone) }}"
                 >
                     <x-filament::section style="height: 100%;">
                         <div style="display: flex; flex-direction: column; align-items: center; gap: .5rem; text-align: center;">

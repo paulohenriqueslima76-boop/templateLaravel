@@ -8,7 +8,6 @@ use App\Actions\ExecutarBotao;
 use App\Enums\TipoComponente;
 use App\Exceptions\ExecucaoDeBotaoException;
 use App\Filament\Concerns\MontaBotoesDoTopo;
-use App\Filament\Concerns\PodeAbrirEmPopup;
 use App\Filament\Forms\ComponenteDoFormulario;
 use App\Models\est_model_formulario;
 use App\Models\est_model_formulario_botao;
@@ -23,7 +22,6 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Panel;
 use Filament\Schemas\Components\Component;
-use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -43,7 +41,7 @@ use Livewire\Attributes\Locked;
  */
 class PaginaFormulario extends Page
 {
-    use HasPageShield, MontaBotoesDoTopo, PodeAbrirEmPopup;
+    use HasPageShield, MontaBotoesDoTopo;
 
     protected string $view = 'filament.pages.pagina-formulario';
 
@@ -105,7 +103,7 @@ class PaginaFormulario extends Page
 
     public function urlDoGerenciamento(): string
     {
-        return PaginaGerenciamento::getUrl(array_filter(['gerenciamento' => $this->formulario->gerenciamento_id, 'popup' => (int) $this->emPopup]));
+        return PaginaGerenciamento::getUrl(['gerenciamento' => $this->formulario->gerenciamento_id]);
     }
 
     public function form(Schema $schema): Schema
@@ -113,8 +111,12 @@ class PaginaFormulario extends Page
         $componentes = $this->componentesDisponiveis();
         $colunas = $this->formulario->quantidade_colunas;
 
-        $foraDasTabs = $this->conteudo($componentes, null);
-        $tabs = $this->formulario->tabs->map(fn (est_model_formulario_tab $tab): Tab => Tab::make($tab->nome)
+        // Todo formulário tem a aba Geral, com o que não foi posto em outra.
+        $geral = Tab::make('Geral')
+            ->columns($colunas)
+            ->schema($this->conteudo($componentes, null));
+
+        $outras = $this->formulario->tabs->map(fn (est_model_formulario_tab $tab): Tab => Tab::make($tab->nome)
             ->key("tab-{$tab->id}")
             ->columns($colunas)
             ->schema($this->conteudo($componentes, $tab->id)));
@@ -122,10 +124,9 @@ class PaginaFormulario extends Page
         return $schema
             ->statePath('data')
             ->disabled($this->somenteLeitura())
-            ->components(array_values(array_filter([
-                $foraDasTabs === [] ? null : Grid::make($colunas)->schema($foraDasTabs)->columnSpanFull(),
-                $tabs->isEmpty() ? null : Tabs::make()->tabs($tabs->all())->columnSpanFull(),
-            ])));
+            ->components([
+                Tabs::make()->tabs([$geral, ...$outras->all()])->columnSpanFull(),
+            ]);
     }
 
     public function salvar(): void
@@ -150,16 +151,12 @@ class PaginaFormulario extends Page
         $controlador?->depoisDeSalvar($registro);
 
         Notification::make()->success()->title('Registro salvo.')->send();
+        $this->dispatch('janela-salva');
 
         if ($this->registroId === null) {
-            // No pop-up continua na mesma tela, agora editando o registro criado.
-            if (! $this->emPopup) {
-                $this->redirect(static::getUrl(['formulario' => $this->formularioId, 'registro' => $registro->getKey()]));
+            $this->redirect(static::getUrl(['formulario' => $this->formularioId, 'registro' => $registro->getKey()]));
 
-                return;
-            }
-
-            $this->registroId = (string) $registro->getKey();
+            return;
         }
 
         $this->preencher();
@@ -243,7 +240,7 @@ class PaginaFormulario extends Page
     }
 
     /**
-     * O que vai dentro de uma tab page (ou fora delas, com `$tabId` nulo):
+     * O que vai dentro de uma tab page (a Geral, com `$tabId` nulo):
      * primeiro os componentes soltos, depois os grupos.
      *
      * @param  Collection<int, est_model_formulario_campo>  $componentes

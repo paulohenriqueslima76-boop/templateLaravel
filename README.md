@@ -15,7 +15,7 @@ Entre em `/admin` com `admin@admin.com` / `password` (mude com `ADMIN_EMAIL` e `
 As migrations criam só o esquema. Os dados vêm do `DatabaseSeeder`, que pode ser executado de novo sem duplicar nem desfazer ajustes:
 
 - `EstruturaSeeder`: os módulos **Estrutura** e **Operacional** e o cadastro das tabelas e campos do sistema.
-- `TelasDaEstruturaSeeder`: para cada tabela do sistema, um gerenciamento, um formulário, o botão **Visualizar** e um ícone no módulo Operacional.
+- `TelasDaEstruturaSeeder`: para cada tabela do sistema, um gerenciamento, um formulário e o botão **Visualizar**. Só Tabelas, Gerenciamentos, Ícones e Formulários ganham ícone, no módulo Estrutura; Operacional começa vazio.
 - Permissões do Shield e o administrador.
 
 ## Como funciona
@@ -35,9 +35,9 @@ As migrations criam só o esquema. Os dados vêm do `DatabaseSeeder`, que pode s
 
 ## Telas de gerenciamento (data grid)
 
-Em `/admin` → Tabelas → editar → aba **Gerenciamento**, cada registro é uma tela: colunas, filtros, botões, grupos de botões, formulários e ícones. A tela funciona depois que os arquivos da tabela foram gerados e a migration rodou (`php artisan migrate`, ou `php artisan tenants:migrate` para tabelas das empresas).
+Em `/admin` → **Gerenciamentos** (ou Tabelas → editar → aba **Gerenciamento**), cada registro é uma tela: colunas, filtros, botões, grupos de botões, formulários e ícones. A tela funciona depois que os arquivos da tabela foram gerados e a migration rodou (`php artisan migrate`, ou `php artisan tenants:migrate` para tabelas das empresas).
 
-Para ela aparecer no menu, crie um **ícone** (aba **Ícones**: nome, ícone, cor e módulo). O nome entra no menu, dentro do módulo, e o desenho colorido fica na página do módulo (**Visão geral**).
+Para ela aparecer no menu, crie um **ícone** (cadastro **Ícones** ou aba **Ícones** da tela: nome, ícone, cor e módulo). O nome entra no menu, dentro do módulo, e o desenho colorido fica na página do módulo (**Visão geral**). Nas tabelas do sistema que têm cadastro próprio no Filament, o ícone abre o cadastro (que já está no menu) em vez da tela de consulta.
 
 ### Controllers das telas
 
@@ -63,9 +63,9 @@ Nas colunas, a aba **Parâmetros** define o que é pesquisável e ordenável. A 
 
 ### Formulários
 
-Na aba **Formulários** do gerenciamento: componentes ligados a campos da tabela, tab pages, grupos de componentes (cartões), botões e grupos de botões. Um botão do gerenciamento abre o formulário pela opção **Abrir formulário**: com seleção obrigatória ele edita o registro marcado; sem ela, cadastra um novo.
+Em `/admin` → **Formulários** (ou na aba **Formulários** do gerenciamento): componentes ligados a campos da tabela, tab pages, grupos de componentes (cartões), botões e grupos de botões. Um botão do gerenciamento abre o formulário pela opção **Abrir formulário**: com seleção obrigatória ele edita o registro marcado; sem ela, cadastra um novo.
 
-O que é aberto de dentro de outra tela (formulário pelo botão, gerenciamento pela seta do FK) aparece em **pop-up**; o menu lateral continua abrindo em tela cheia.
+Todo formulário já vem com a aba **Geral**; as tab pages cadastradas entram depois dela, no mesmo card.
 
 Cada componente tem **Parâmetros** (obrigatório, somente leitura, invisível) e **Máscara**:
 
@@ -80,6 +80,12 @@ Componentes especiais:
 Formulários de tabelas do próprio sistema são apenas para consulta.
 
 "Gerar arquivos" com **sobrescrever** apaga as funções que você escreveu no controller.
+
+## Barra de janelas
+
+No desktop (a partir de 1024px), o que é aberto pelo menu, por um ícone, pelo botão que abre formulário ou pela seta do FK vira uma **janela** na barra de baixo, e continua como estava enquanto você usa outra. A mesma tela pode ser aberta várias vezes (`Tabelas`, `Tabelas (2)`...). São no máximo 5 (o contador no canto direito mostra quantas há): a sexta fecha a mais antiga. Se a janela a fechar tem alterações não salvas, ela é mostrada com a pergunta **Salvar? Sim / Não / Cancelar**. No celular não há janelas: cada link só abre a tela.
+
+O código está em `resources/js/janelas.js` (a barra), `resources/views/filament/janelas` (visual, com componentes do Filament) e `app/Filament/Janelas.php` (a ligação com os painéis; o limite é `Janelas::LIMITE`).
 
 ## Arquivos principais
 

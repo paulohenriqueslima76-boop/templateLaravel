@@ -43,7 +43,7 @@ class PaginaModulo extends Page
     {
         $panel = Filament::getCurrentOrDefaultPanel();
         $modulos = est_model_modulo::query()->visiveisNoContexto()->orderBy('id')->get();
-        $siglasComCadastros = static::siglasComCadastros($panel);
+        $siglasComCadastros = array_map(fn (string $classe): string => $classe::siglaDoModulo(), static::cadastros($panel));
         $modulosComIcones = PaginaGerenciamento::iconesDoMenu()->pluck('modulo_id')->all();
 
         $panel->navigationGroups($modulos
@@ -95,16 +95,15 @@ class PaginaModulo extends Page
     }
 
     /**
-     * Módulos com resources ou páginas próprios no menu.
+     * Resources e páginas do painel que ficam dentro de algum módulo.
      *
-     * @return list<string>
+     * @return list<class-string>
      */
-    private static function siglasComCadastros(Panel $panel): array
+    public static function cadastros(Panel $panel): array
     {
-        return collect([...$panel->getResources(), ...$panel->getPages()])
-            ->filter(fn (string $classe): bool => in_array(PertenceAoModulo::class, class_uses_recursive($classe), true))
-            ->map(fn (string $classe): string => $classe::siglaDoModulo())
-            ->values()
-            ->all();
+        return array_values(array_filter(
+            [...$panel->getResources(), ...$panel->getPages()],
+            fn (string $classe): bool => in_array(PertenceAoModulo::class, class_uses_recursive($classe), true),
+        ));
     }
 }
