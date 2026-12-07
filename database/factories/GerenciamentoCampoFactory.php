@@ -1,0 +1,28 @@
+<?php
+
+namespace Database\Factories;
+
+use App\Models\est_model_campo;
+use App\Models\est_model_gerenciamento;
+use App\Models\est_model_gerenciamento_campo;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/**
+ * @extends Factory<est_model_gerenciamento_campo>
+ */
+class GerenciamentoCampoFactory extends Factory
+{
+    protected $model = est_model_gerenciamento_campo::class;
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function definition(): array
+    {
+        return [
+            'gerenciamento_id' => est_model_gerenciamento::factory(),
+            'campo_id' => est_model_campo::factory(),
+            'ordem' => 1,
+        ];
+    }
+}

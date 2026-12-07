@@ -3,23 +3,30 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Artisan;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * Cria o acesso inicial do painel central: permissões do Shield, o papel
+     * super_admin e o primeiro administrador. Pode ser executado várias vezes.
+     *
+     * Os cadastros da estrutura (módulo, tabelas e campos) vêm das migrations.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $senha = config('admin.password') ?: (app()->isProduction() ? null : 'password');
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        if ($senha === null) {
+            throw new RuntimeException('Defina ADMIN_PASSWORD no .env antes de rodar o seeder em produção.');
+        }
+
+        Artisan::call('shield:generate', ['--all' => true, '--panel' => 'admin', '--option' => 'permissions']);
+
+        User::query()
+            ->firstOrCreate(['email' => config('admin.email')], ['name' => config('admin.name'), 'password' => $senha])
+            ->assignRole(config('filament-shield.super_admin.name'));
     }
 }

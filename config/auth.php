@@ -42,6 +42,13 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Usuários das empresas (painel /app/{tenant}). Usa o mesmo model User,
+        // mas como o tenancy troca a conexão padrão, ele lê o banco da empresa.
+        'tenant' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
     ],
 
     /*
