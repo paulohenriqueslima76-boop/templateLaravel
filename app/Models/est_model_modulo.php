@@ -43,6 +43,8 @@ class est_model_modulo extends ModelBase
 
     public const SIGLA_ESTRUTURA = 'EST';
 
+    public const SIGLA_OPERACIONAL = 'OPE';
+
     protected array $camposDeTraducao = ['nome'];
 
     /**

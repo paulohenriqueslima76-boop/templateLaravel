@@ -5,7 +5,10 @@ namespace App\Filament\Resources\Tabelas\Resources\Gerenciamentos;
 use App\Filament\Resources\Tabelas\Resources\Gerenciamentos\Pages\EditGerenciamento;
 use App\Filament\Resources\Tabelas\Resources\Gerenciamentos\RelationManagers\BotoesRelationManager;
 use App\Filament\Resources\Tabelas\Resources\Gerenciamentos\RelationManagers\CamposRelationManager;
+use App\Filament\Resources\Tabelas\Resources\Gerenciamentos\RelationManagers\FiltrosRelationManager;
+use App\Filament\Resources\Tabelas\Resources\Gerenciamentos\RelationManagers\FormulariosRelationManager;
 use App\Filament\Resources\Tabelas\Resources\Gerenciamentos\RelationManagers\GruposRelationManager;
+use App\Filament\Resources\Tabelas\Resources\Gerenciamentos\RelationManagers\IconesRelationManager;
 use App\Filament\Resources\Tabelas\Resources\Gerenciamentos\Schemas\GerenciamentoForm;
 use App\Filament\Resources\Tabelas\TabelaResource;
 use App\Models\est_model_gerenciamento;
@@ -44,8 +47,11 @@ class GerenciamentoResource extends Resource
     {
         return [
             'campos' => CamposRelationManager::class,
+            'filtros' => FiltrosRelationManager::class,
             'botoes' => BotoesRelationManager::class,
             'grupos' => GruposRelationManager::class,
+            'formularios' => FormulariosRelationManager::class,
+            'icones' => IconesRelationManager::class,
         ];
     }
 

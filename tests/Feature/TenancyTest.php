@@ -6,6 +6,7 @@ use App\Enums\Destino;
 use App\Filament\Resources\Tenants\Pages\CreateTenant;
 use App\Filament\Resources\Tenants\Pages\EditTenant;
 use App\Models\est_model_campo;
+use App\Models\est_model_formulario;
 use App\Models\est_model_gerenciamento;
 use App\Models\est_model_tabela;
 use App\Models\ModelBase;
@@ -96,6 +97,13 @@ class TenancyTest extends TestCase
             ->assertOk()
             ->assertSee('Pessoas')
             ->assertSee('so-na-empresa@teste.com');
+
+        // O formulário busca o registro no banco da empresa: o central não tem o segundo usuário.
+        $formulario = est_model_formulario::factory()->for($tela, 'gerenciamento')->create(['nome' => 'Ficha da pessoa']);
+        $segundo = $tenant->run(fn (): User => User::factory()->create());
+
+        $this->get("/app/com-tela/formulario/{$formulario->id}/{$segundo->id}")->assertOk()->assertSee('Ficha da pessoa');
+        $this->get("/app/com-tela/formulario/{$formulario->id}/999")->assertNotFound();
     }
 
     public function test_identificador_precisa_ser_um_slug_valido_e_unico(): void

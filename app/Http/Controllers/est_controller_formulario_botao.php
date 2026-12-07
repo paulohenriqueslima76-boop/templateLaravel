@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Models\est_model_formulario_botao;
+
+class est_controller_formulario_botao extends ControllerBase
+{
+    public function model(): string
+    {
+        return est_model_formulario_botao::class;
+    }
+}

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Tabelas\Resources\Gerenciamentos\Pages;
 
+use App\Filament\Actions\GerarControllerAction;
 use App\Filament\Pages\PaginaGerenciamento;
 use App\Filament\Resources\Tabelas\Resources\Gerenciamentos\GerenciamentoResource;
 use App\Models\est_model_gerenciamento;
@@ -34,6 +35,8 @@ class EditGerenciamento extends EditRecord
                 ->disabled(fn (est_model_gerenciamento $record): bool => $record->motivoIndisponivel() !== null)
                 ->tooltip(fn (est_model_gerenciamento $record): ?string => $record->motivoIndisponivel())
                 ->url(fn (est_model_gerenciamento $record): string => PaginaGerenciamento::getUrl(['gerenciamento' => $record->id])),
+
+            GerarControllerAction::make(),
 
             DeleteAction::make(),
         ];

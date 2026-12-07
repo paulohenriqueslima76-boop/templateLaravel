@@ -13,6 +13,8 @@ return new class extends Migration
             $table->foreignId('tabela_id')->constrained('est_tabela')->cascadeOnDelete();
             $table->string('nome', 60);
             $table->string('titulo', 100);
+            // Classe do controller da tela, filha de BaseGerenciamento.
+            $table->string('controller', 150)->unique();
             $table->timestamps();
 
             $table->unique(['tabela_id', 'nome']);

@@ -2,7 +2,6 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -22,21 +21,6 @@ return new class extends Migration
 
             $table->unique(['sigla', 'nome']);
         });
-
-        // As tabelas do próprio sistema também ficam registradas.
-        foreach (['modulo', 'tabela', 'campo'] as $nome) {
-            DB::table('est_tabela')->insert([
-                'sigla' => 'est',
-                'nome' => $nome,
-                'tipo' => 'cadastro',
-                'destino' => 'pai',
-                'model' => "est_model_{$nome}",
-                'controller' => "est_controller_{$nome}",
-                'padrao' => true,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        }
     }
 
     public function down(): void

@@ -17,7 +17,9 @@ return new class extends Migration
             $table->string('titulo', 100);
             $table->string('icone', 60);
             $table->string('cor', 7);
-            $table->string('action', 60);
+            // O botão chama uma função do controller ou abre um formulário.
+            $table->string('action', 60)->nullable();
+            $table->foreignId('formulario_id')->nullable()->constrained('est_formulario')->cascadeOnDelete();
             $table->boolean('multiplo')->default(false);
             $table->boolean('obrigatorio_selecao')->default(true);
             $table->unsignedInteger('ordem')->default(0);

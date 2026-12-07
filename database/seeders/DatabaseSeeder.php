@@ -10,10 +10,9 @@ use RuntimeException;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Cria o acesso inicial do painel central: permissões do Shield, o papel
-     * super_admin e o primeiro administrador. Pode ser executado várias vezes.
-     *
-     * Os cadastros da estrutura (módulo, tabelas e campos) vêm das migrations.
+     * Deixa uma instalação nova pronta para uso: os cadastros da estrutura, as
+     * telas dela, as permissões do Shield, o papel super_admin e o primeiro
+     * administrador. Pode ser executado várias vezes.
      */
     public function run(): void
     {
@@ -22,6 +21,8 @@ class DatabaseSeeder extends Seeder
         if ($senha === null) {
             throw new RuntimeException('Defina ADMIN_PASSWORD no .env antes de rodar o seeder em produção.');
         }
+
+        $this->call([EstruturaSeeder::class, TelasDaEstruturaSeeder::class]);
 
         Artisan::call('shield:generate', ['--all' => true, '--panel' => 'admin', '--option' => 'permissions']);
 

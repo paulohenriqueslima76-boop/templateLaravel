@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\PaginaFormulario;
 use App\Filament\Pages\PaginaGerenciamento;
 use App\Filament\Pages\PaginaModulo;
 use App\Http\Middleware\EnsureSessionBelongsToTenant;
@@ -51,6 +52,7 @@ class AppPanelProvider extends PanelProvider
                 Dashboard::class,
                 PaginaModulo::class,
                 PaginaGerenciamento::class,
+                PaginaFormulario::class,
             ])
             ->discoverWidgets(in: app_path('Filament/App/Widgets'), for: 'App\Filament\App\Widgets')
             ->widgets([

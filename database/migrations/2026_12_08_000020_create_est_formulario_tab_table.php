@@ -8,19 +8,19 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('est_gerenciamento_campo', function (Blueprint $table) {
+        Schema::create('est_formulario_tab', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('gerenciamento_id')->constrained('est_gerenciamento')->cascadeOnDelete();
-            $table->foreignId('campo_id')->constrained('est_campo')->cascadeOnDelete();
+            $table->foreignId('formulario_id')->constrained('est_formulario')->cascadeOnDelete();
+            $table->string('nome', 60);
             $table->unsignedInteger('ordem')->default(0);
             $table->timestamps();
 
-            $table->unique(['gerenciamento_id', 'campo_id']);
+            $table->unique(['formulario_id', 'nome']);
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('est_gerenciamento_campo');
+        Schema::dropIfExists('est_formulario_tab');
     }
 };

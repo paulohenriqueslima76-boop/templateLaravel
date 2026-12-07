@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use BackedEnum;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -22,12 +23,18 @@ abstract class ModelBase extends Model
 
     /**
      * Texto que identifica o registro para o usuário, no lugar do id.
+     *
+     * @param  list<string>|null  $campos  Colunas a usar; por padrão, as do model.
      */
-    public function traducao(): string
+    public function traducao(?array $campos = null): string
     {
-        $texto = collect($this->camposDeTraducao)
+        $texto = collect($campos ?? $this->camposDeTraducao)
             ->map(function (string $campo): string {
                 $valor = $this->getAttribute($campo);
+
+                if ($valor instanceof DateTimeInterface) {
+                    return $valor->format($valor->format('His') === '000000' ? 'd/m/Y' : 'd/m/Y H:i');
+                }
 
                 return (string) ($valor instanceof BackedEnum ? $valor->value : $valor);
             })

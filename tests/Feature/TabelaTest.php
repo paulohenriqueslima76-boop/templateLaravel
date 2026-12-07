@@ -42,7 +42,8 @@ class TabelaTest extends TestCase
 
         $this->assertSame([
             'est_modulo', 'est_tabela', 'est_campo',
-            'est_gerenciamento', 'est_gerenciamento_campo', 'est_gerenciamento_grupo_botao', 'est_gerenciamento_botao',
+            'est_gerenciamento', 'est_gerenciamento_icone', 'est_gerenciamento_campo', 'est_gerenciamento_filtro', 'est_gerenciamento_grupo_botao', 'est_gerenciamento_botao',
+            'est_formulario', 'est_formulario_tab', 'est_formulario_grupo_campo', 'est_formulario_campo', 'est_formulario_grupo_botao', 'est_formulario_botao',
         ], $tabelas->map->nomeFisico()->all());
 
         foreach ($tabelas as $tabela) {

@@ -8,17 +8,21 @@ use App\Filament\Resources\Tabelas\RelationManagers\GerenciamentosRelationManage
 use App\Filament\Resources\Tabelas\Resources\Gerenciamentos\Pages\EditGerenciamento;
 use App\Filament\Resources\Tabelas\Resources\Gerenciamentos\RelationManagers\BotoesRelationManager;
 use App\Filament\Resources\Tabelas\Resources\Gerenciamentos\RelationManagers\CamposRelationManager;
+use App\Filament\Resources\Tabelas\Resources\Gerenciamentos\RelationManagers\IconesRelationManager;
+use App\Http\Controllers\BaseGerenciamento;
 use App\Http\Controllers\ControllerBase;
 use App\Models\est_model_campo;
 use App\Models\est_model_gerenciamento;
 use App\Models\est_model_gerenciamento_botao;
 use App\Models\est_model_gerenciamento_grupo_botao;
+use App\Models\est_model_gerenciamento_icone;
 use App\Models\est_model_modulo;
 use App\Models\est_model_tabela;
 use App\Models\User;
 use Filament\Actions\CreateAction;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
@@ -94,19 +98,48 @@ class GerenciamentoTest extends TestCase
         $this->assertTrue($pagina->instance()->getTable()->isSelectionEnabled());
     }
 
-    public function test_ready_screen_appears_in_the_menu_inside_the_module_of_the_table(): void
+    public function test_icon_puts_the_screen_in_the_menu_and_page_of_the_chosen_module(): void
     {
-        $tela = $this->tela(['titulo' => 'Tela de teste']);
-        est_model_modulo::factory()->create(['sigla' => 'TST', 'nome' => 'Testes']);
-        $semArquivos = est_model_gerenciamento::factory()->create(['titulo' => 'Sem arquivos']);
+        $tela = $this->tela();
+        $modulo = est_model_modulo::factory()->create(['sigla' => 'TST', 'nome' => 'Testes']);
 
-        $this->get("/admin/gerenciamento/{$tela->id}")
+        $this->get('/admin/modulo/TST')->assertOk()->assertDontSee('Atalho de teste');
+
+        Livewire::test(IconesRelationManager::class, ['ownerRecord' => $tela, 'pageClass' => EditGerenciamento::class])
+            ->callAction(TestAction::make(CreateAction::class)->table(), ['modulo_id' => $modulo->id, 'nome' => 'Atalho de teste', 'icone' => 'heroicon-o-star', 'cor' => '#ff0000'])
+            ->assertHasNoFormErrors();
+
+        $this->get('/admin/modulo/TST')
             ->assertOk()
             ->assertSee('data-group-label="Testes"', false)
-            ->assertSee('Tela de teste')
-            ->assertDontSee('Sem arquivos');
+            ->assertSee('Atalho de teste')
+            ->assertSee('color: #ff0000', false)
+            ->assertSee("/admin/gerenciamento/{$tela->id}", false);
+    }
 
+    public function test_icon_of_a_screen_that_is_not_ready_is_hidden(): void
+    {
+        $semArquivos = est_model_gerenciamento::factory()->create();
+        $icone = est_model_gerenciamento_icone::factory()->for($semArquivos, 'gerenciamento')->create();
+
+        $this->get("/admin/modulo/{$icone->modulo->sigla}")->assertOk()->assertDontSee($icone->nome);
         $this->get("/admin/gerenciamento/{$semArquivos->id}")->assertNotFound();
+    }
+
+    public function test_screen_controller_restricts_the_grid_and_overrides_the_table_functions(): void
+    {
+        $tela = $this->tela(['nome' => 'proprio']);
+        class_alias(ControllerDaTela::class, 'App\\Http\\Controllers\\tst_gerenciamento_proprio');
+        $botao = est_model_gerenciamento_botao::factory()->for($tela, 'gerenciamento')->create(['action' => 'aprovar', 'obrigatorio_selecao' => false]);
+        $modulo = est_model_modulo::factory()->create();
+
+        $this->abrir($tela)
+            ->assertCanSeeTableRecords([$modulo])
+            ->assertCanNotSeeTableRecords(est_model_modulo::query()->where('padrao', true)->get())
+            ->callAction(TestAction::make("botao_{$botao->id}")->table())
+            ->assertNotified('aprovado pela tela');
+
+        $this->assertNull(ControllerComAcoes::$recebidos);
     }
 
     public function test_screen_returns_403_for_a_user_without_permission(): void
@@ -152,7 +185,7 @@ class GerenciamentoTest extends TestCase
         return [
             'nothing selected' => [['action' => 'aprovar'], 0, 'Selecione um registro.'],
             'two records on a single button' => [['action' => 'aprovar'], 2, 'Este botão aceita só um registro por vez.'],
-            'function that does not receive records' => [['action' => 'excluir'], 1, 'Crie em tst_controller_acoes a função: public function excluir(Collection $registros)'],
+            'function that does not receive records' => [['action' => 'excluir'], 1, 'Crie em tst_gerenciamento_acoes a função: public function excluir(Collection $registros)'],
         ];
     }
 
@@ -162,7 +195,7 @@ class GerenciamentoTest extends TestCase
     #[DataProvider('execucoesRecusadas')]
     public function test_button_is_refused_without_calling_the_controller(array $configuracao, int $selecionados, string $mensagem): void
     {
-        $tela = $this->tela();
+        $tela = $this->tela(['nome' => 'acoes']);
         $botao = est_model_gerenciamento_botao::factory()->for($tela, 'gerenciamento')->create($configuracao);
         $modulos = est_model_modulo::factory()->count(2)->create();
 
@@ -172,7 +205,7 @@ class GerenciamentoTest extends TestCase
             ->assertNotified($mensagem);
 
         $this->assertNull(ControllerComAcoes::$recebidos);
-        $this->assertDatabaseCount('est_modulo', 3);
+        $this->assertDatabaseCount('est_modulo', 4);
     }
 
     public function test_buttons_are_enabled_in_the_browser_according_to_their_parameters(): void
@@ -230,5 +263,18 @@ class ControllerComAcoes extends ControllerBase
         self::$recebidos = $registros->modelKeys();
 
         return "{$registros->count()} aprovados";
+    }
+}
+
+class ControllerDaTela extends BaseGerenciamento
+{
+    public function consulta(Builder $consulta): Builder
+    {
+        return $consulta->where('padrao', false);
+    }
+
+    public function aprovar(Collection $registros): string
+    {
+        return 'aprovado pela tela';
     }
 }

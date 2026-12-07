@@ -22,12 +22,13 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  * @property string $titulo
  * @property string $icone
  * @property string $cor
- * @property string $action Função do controller da tabela.
+ * @property string|null $action Função do controller da tabela.
+ * @property int|null $formulario_id Formulário que o botão abre, no lugar da action.
  * @property bool $multiplo Aceita mais de um registro selecionado.
  * @property bool $obrigatorio_selecao Só habilita com registro selecionado.
  * @property int $ordem
  */
-#[Fillable(['gerenciamento_id', 'grupo_botao_id', 'nome', 'titulo', 'icone', 'cor', 'action', 'multiplo', 'obrigatorio_selecao', 'ordem'])]
+#[Fillable(['gerenciamento_id', 'grupo_botao_id', 'nome', 'titulo', 'icone', 'cor', 'action', 'formulario_id', 'multiplo', 'obrigatorio_selecao', 'ordem'])]
 #[Table('est_gerenciamento_botao')]
 #[UseFactory(BotaoFactory::class)]
 class est_model_gerenciamento_botao extends ModelBase
@@ -51,6 +52,36 @@ class est_model_gerenciamento_botao extends ModelBase
     public function grupo(): BelongsTo
     {
         return $this->belongsTo(est_model_gerenciamento_grupo_botao::class, 'grupo_botao_id');
+    }
+
+    /**
+     * @return BelongsTo<est_model_formulario, $this>
+     */
+    public function formulario(): BelongsTo
+    {
+        return $this->belongsTo(est_model_formulario::class, 'formulario_id');
+    }
+
+    public function tela(): est_model_gerenciamento
+    {
+        return $this->gerenciamento;
+    }
+
+    public function tabelaAlvo(): est_model_tabela
+    {
+        return $this->gerenciamento->tabela;
+    }
+
+    /**
+     * Por que o botão não pode ser usado com essa quantidade de registros.
+     */
+    public function motivoDeRecusa(int $quantidade): ?string
+    {
+        if ($this->obrigatorio_selecao && $quantidade === 0) {
+            return 'Selecione um registro.';
+        }
+
+        return ! $this->multiplo && $quantidade > 1 ? 'Este botão aceita só um registro por vez.' : null;
     }
 
     /**

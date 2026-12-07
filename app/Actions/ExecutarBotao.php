@@ -6,8 +6,10 @@ namespace App\Actions;
 
 use App\Exceptions\ExecucaoDeBotaoException;
 use App\Http\Controllers\ControllerBase;
+use App\Models\est_model_formulario;
+use App\Models\est_model_formulario_botao;
+use App\Models\est_model_gerenciamento;
 use App\Models\est_model_gerenciamento_botao;
-use App\Models\est_model_tabela;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use ReflectionClass;
@@ -15,7 +17,8 @@ use ReflectionMethod;
 use ReflectionNamedType;
 
 /**
- * Chama a função do controller da tabela configurada no botão.
+ * Chama a função configurada no botão, procurada no controller da tela e no da
+ * tabela.
  *
  * O nome da função vem do banco, então só são aceitas funções públicas cujo
  * primeiro parâmetro é a coleção dos registros selecionados:
@@ -31,46 +34,55 @@ class ExecutarBotao
     /**
      * @param  EloquentCollection<int, covariant \App\Models\ModelBase>  $registros
      */
-    public function handle(est_model_gerenciamento_botao $botao, EloquentCollection $registros): ?string
+    public function handle(est_model_gerenciamento_botao|est_model_formulario_botao $botao, EloquentCollection $registros): ?string
     {
-        if ($botao->obrigatorio_selecao && $registros->isEmpty()) {
-            throw new ExecucaoDeBotaoException('Selecione um registro.');
+        if (($motivo = $botao->motivoDeRecusa($registros->count())) !== null) {
+            throw new ExecucaoDeBotaoException($motivo);
         }
 
-        if (! $botao->multiplo && $registros->count() > 1) {
-            throw new ExecucaoDeBotaoException('Este botão aceita só um registro por vez.');
-        }
+        $tela = $botao->tela();
+        $classe = $this->funcoesDisponiveis($tela)[$botao->action] ?? null;
 
-        $tabela = $botao->gerenciamento->tabela;
-
-        if (! in_array($botao->action, $this->funcoesDisponiveis($tabela), true)) {
+        if ($classe === null) {
             throw new ExecucaoDeBotaoException(
-                "Crie em {$tabela->controller} a função: public function {$botao->action}(Collection \$registros)"
+                "Crie em {$tela->controller} a função: public function {$botao->action}(Collection \$registros)"
             );
         }
 
-        $retorno = app($tabela->classeDoController())->{$botao->action}($registros);
+        $retorno = app($classe)->{$botao->action}($registros);
 
         return is_string($retorno) ? $retorno : null;
     }
 
     /**
-     * Funções do controller da tabela que um botão pode chamar.
+     * Funções que um botão da tela pode chamar, com a classe de cada uma. Quando
+     * o nome se repete, a do controller da tela vence a do controller da tabela.
      *
-     * @return list<string>
+     * @return array<string, class-string>
      */
-    public function funcoesDisponiveis(est_model_tabela $tabela): array
+    public function funcoesDisponiveis(est_model_gerenciamento|est_model_formulario $tela): array
     {
-        $classe = $tabela->classeDoController();
+        $tabela = $tela instanceof est_model_formulario ? $tela->gerenciamento->tabela : $tela->tabela;
 
-        if (! is_subclass_of($classe, ControllerBase::class)) {
+        return [
+            ...$this->funcoesDe($tabela->classeDoController(), ControllerBase::class),
+            ...$this->funcoesDe($tela->classeDoController(), $tela->baseDoController()),
+        ];
+    }
+
+    /**
+     * @param  class-string  $base
+     * @return array<string, class-string>
+     */
+    private function funcoesDe(string $classe, string $base): array
+    {
+        if (! is_subclass_of($classe, $base)) {
             return [];
         }
 
         return collect((new ReflectionClass($classe))->getMethods(ReflectionMethod::IS_PUBLIC))
             ->filter(fn (ReflectionMethod $funcao): bool => $this->recebeOsRegistros($funcao))
-            ->map(fn (ReflectionMethod $funcao): string => $funcao->getName())
-            ->values()
+            ->mapWithKeys(fn (ReflectionMethod $funcao): array => [$funcao->getName() => $classe])
             ->all();
     }
 

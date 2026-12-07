@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Tabelas\Resources\Gerenciamentos\Schemas;
 
+use App\Actions\GerarControllerDaTela;
 use App\Models\est_model_gerenciamento;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -38,6 +39,15 @@ class GerenciamentoForm
                     ->required()
                     ->maxLength(100)
                     ->helperText('Aparece no menu e no topo da tela.'),
+
+                TextInput::make('controller')
+                    ->label('Controller')
+                    ->maxLength(150)
+                    ->regex(GerarControllerDaTela::REGRA_GERENCIAMENTO)
+                    ->unique(ignoreRecord: true)
+                    ->required(fn (?est_model_gerenciamento $record): bool => $record !== null)
+                    ->dehydrated(fn (?string $state): bool => filled($state))
+                    ->helperText('Em branco, o nome é sugerido ao criar.'),
             ]);
     }
 }

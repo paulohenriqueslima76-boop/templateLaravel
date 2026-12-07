@@ -12,7 +12,11 @@ php artisan serve
 
 Entre em `/admin` com `admin@admin.com` / `password` (mude com `ADMIN_EMAIL` e `ADMIN_PASSWORD` no `.env`; em produção a senha é obrigatória).
 
-As migrations já criam o módulo Estrutura e o cadastro das tabelas e campos dele; o `DatabaseSeeder` cria as permissões e o administrador.
+As migrations criam só o esquema. Os dados vêm do `DatabaseSeeder`, que pode ser executado de novo sem duplicar nem desfazer ajustes:
+
+- `EstruturaSeeder`: os módulos **Estrutura** e **Operacional** e o cadastro das tabelas e campos do sistema.
+- `TelasDaEstruturaSeeder`: para cada tabela do sistema, um gerenciamento, um formulário, o botão **Visualizar** e um ícone no módulo Operacional.
+- Permissões do Shield e o administrador.
 
 ## Como funciona
 
@@ -31,9 +35,20 @@ As migrations já criam o módulo Estrutura e o cadastro das tabelas e campos de
 
 ## Telas de gerenciamento (data grid)
 
-Em `/admin` → Tabelas → editar → aba **Gerenciamento**, cada registro é uma tela: colunas, botões e grupos de botões. A tela aparece no menu, no módulo com a sigla da tabela, depois que os arquivos foram gerados e a migration rodou (`php artisan migrate`, ou `php artisan tenants:migrate` para tabelas das empresas).
+Em `/admin` → Tabelas → editar → aba **Gerenciamento**, cada registro é uma tela: colunas, filtros, botões, grupos de botões, formulários e ícones. A tela funciona depois que os arquivos da tabela foram gerados e a migration rodou (`php artisan migrate`, ou `php artisan tenants:migrate` para tabelas das empresas).
 
-A **action** de um botão é uma função do controller da tabela que recebe os registros selecionados; o texto retornado é mostrado ao usuário:
+Para ela aparecer no menu, crie um **ícone** (aba **Ícones**: nome, ícone, cor e módulo). O nome entra no menu, dentro do módulo, e o desenho colorido fica na página do módulo (**Visão geral**).
+
+### Controllers das telas
+
+Cada gerenciamento e cada formulário tem um controller próprio em `app/Http/Controllers`, criado pelo botão **Gerar controller** (um arquivo existente nunca é reescrito):
+
+| | Nome | Herda de | Pode sobrescrever |
+|---|---|---|---|
+| Gerenciamento | `{sigla}_gerenciamento_{nome}` | `BaseGerenciamento` | `consulta()`: o que a grid lista |
+| Formulário | `{sigla}_form_{gerenciamento}_{nome físico}` | `BaseForm` | `antesDeSalvar()` e `depoisDeSalvar()` |
+
+A **action** de um botão é uma função que recebe os registros selecionados, procurada primeiro no controller da tela (gerenciamento ou formulário) e depois no da tabela; o texto retornado é mostrado ao usuário:
 
 ```php
 use Illuminate\Database\Eloquent\Collection;
@@ -43,6 +58,26 @@ public function aprovar(Collection $registros): ?string
     return "{$registros->count()} aprovado(s)";
 }
 ```
+
+Nas colunas, a aba **Parâmetros** define o que é pesquisável e ordenável. A aba **Filtros** escolhe os campos filtráveis (o controle segue o tipo do campo).
+
+### Formulários
+
+Na aba **Formulários** do gerenciamento: componentes ligados a campos da tabela, tab pages, grupos de componentes (cartões), botões e grupos de botões. Um botão do gerenciamento abre o formulário pela opção **Abrir formulário**: com seleção obrigatória ele edita o registro marcado; sem ela, cadastra um novo.
+
+O que é aberto de dentro de outra tela (formulário pelo botão, gerenciamento pela seta do FK) aparece em **pop-up**; o menu lateral continua abrindo em tela cheia.
+
+Cada componente tem **Parâmetros** (obrigatório, somente leitura, invisível) e **Máscara**:
+
+- Texto: formato livre, como `###-##-##` (`#` número, `A` letra, `*` qualquer um). O valor é gravado já formatado.
+- Número: `1.234` ou `1.234,56`. Data e hora: `dd/mm/aaaa`, `mm/aaaa`, `hh:mm`...
+
+Componentes especiais:
+
+- **Senha**: gravada cifrada (hash, não dá para ler de volta), nunca volta para a tela e aparece como `••••••` no grid. Em branco mantém a atual.
+- **FK**: mostra a Tradução do registro ligado. Vazio, a lupa abre a lista para escolher; preenchido, a seta abre o primeiro gerenciamento da tabela ligada, filtrado no registro, e o X limpa.
+
+Formulários de tabelas do próprio sistema são apenas para consulta.
 
 "Gerar arquivos" com **sobrescrever** apaga as funções que você escreveu no controller.
 
@@ -57,7 +92,7 @@ public function aprovar(Collection $registros): ?string
 ## Comandos úteis
 
 ```bash
-php artisan migrate --seed          # banco central + permissões e administrador
+php artisan migrate --seed          # banco central + estrutura, telas, permissões e administrador
 php artisan tenants:migrate         # bancos de todas as empresas
 
 # Depois de criar um resource novo, gere policies e permissões:

@@ -19,8 +19,10 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  * @property int $gerenciamento_id
  * @property int $campo_id
  * @property int $ordem
+ * @property bool $pesquisavel
+ * @property bool $ordenavel
  */
-#[Fillable(['gerenciamento_id', 'campo_id', 'ordem'])]
+#[Fillable(['gerenciamento_id', 'campo_id', 'ordem', 'pesquisavel', 'ordenavel'])]
 #[Table('est_gerenciamento_campo')]
 #[UseFactory(GerenciamentoCampoFactory::class)]
 class est_model_gerenciamento_campo extends ModelBase
@@ -53,6 +55,8 @@ class est_model_gerenciamento_campo extends ModelBase
     {
         return [
             'ordem' => 'integer',
+            'pesquisavel' => 'boolean',
+            'ordenavel' => 'boolean',
         ];
     }
 }

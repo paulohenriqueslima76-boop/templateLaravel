@@ -3,11 +3,14 @@
 namespace Tests\Feature;
 
 use App\Actions\GerarArquivosDaTabela;
+use App\Actions\GerarControllerDaTela;
 use App\Enums\Destino;
 use App\Enums\TipoCampo;
 use App\Exceptions\GeracaoDeArquivosException;
 use App\Http\Controllers\ts_controller_cliente;
 use App\Models\est_model_campo;
+use App\Models\est_model_formulario;
+use App\Models\est_model_gerenciamento;
 use App\Models\est_model_tabela;
 use App\Models\lg_model_cidade;
 use App\Models\lg_model_uf;
@@ -167,5 +170,34 @@ class GerarArquivosDaTabelaTest extends TestCase
                 $this->assertDirectoryDoesNotExist($this->pasta, $caso);
             }
         }
+    }
+
+    public function test_screen_controllers_are_generated_once_and_never_overwritten(): void
+    {
+        $tela = est_model_gerenciamento::factory()->create();
+        $formulario = est_model_formulario::factory()->for($tela, 'gerenciamento')->create();
+
+        foreach ([[$tela, 'BaseGerenciamento'], [$formulario, 'BaseForm']] as [$dono, $base]) {
+            $arquivo = app_path("Http/Controllers/{$dono->controller}.php");
+
+            $this->assertTrue(app(GerarControllerDaTela::class)->handle($dono));
+            $this->assertStringContainsString("class {$dono->controller} extends {$base}", File::get($arquivo));
+
+            File::put($arquivo, 'editado à mão');
+
+            $this->assertFalse(app(GerarControllerDaTela::class)->handle($dono));
+            $this->assertSame('editado à mão', File::get($arquivo));
+        }
+    }
+
+    public function test_screen_controller_name_that_is_not_a_screen_class_is_refused(): void
+    {
+        foreach (['a_gerenciamento_b {} phpinfo();', 'est_controller_modulo', '../a_gerenciamento_b'] as $nome) {
+            $tela = est_model_gerenciamento::factory()->create(['controller' => $nome]);
+
+            $this->assertThrows(fn () => app(GerarControllerDaTela::class)->handle($tela), GeracaoDeArquivosException::class);
+        }
+
+        $this->assertDirectoryDoesNotExist($this->pasta);
     }
 }

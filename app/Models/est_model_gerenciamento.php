@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\Destino;
+use App\Http\Controllers\BaseGerenciamento;
+use App\Models\Concerns\TemControllerDeTela;
 use Database\Factories\GerenciamentoFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -20,15 +22,16 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  * @property int $id
  * @property int $tabela_id
  * @property string $nome
- * @property string $titulo Título da tela e do item no menu.
+ * @property string $titulo Título da tela.
+ * @property string $controller Classe filha de BaseGerenciamento.
  */
-#[Fillable(['tabela_id', 'nome', 'titulo'])]
+#[Fillable(['tabela_id', 'nome', 'titulo', 'controller'])]
 #[Table('est_gerenciamento')]
 #[UseFactory(GerenciamentoFactory::class)]
 class est_model_gerenciamento extends ModelBase
 {
     /** @use HasFactory<GerenciamentoFactory> */
-    use CentralConnection, HasFactory;
+    use CentralConnection, HasFactory, TemControllerDeTela;
 
     protected array $camposDeTraducao = ['titulo'];
 
@@ -64,6 +67,44 @@ class est_model_gerenciamento extends ModelBase
     public function grupos(): HasMany
     {
         return $this->hasMany(est_model_gerenciamento_grupo_botao::class, 'gerenciamento_id')->orderBy('ordem')->orderBy('id');
+    }
+
+    /**
+     * Campos oferecidos nos filtros.
+     *
+     * @return HasMany<est_model_gerenciamento_filtro, $this>
+     */
+    public function filtros(): HasMany
+    {
+        return $this->hasMany(est_model_gerenciamento_filtro::class, 'gerenciamento_id')->orderBy('ordem')->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<est_model_formulario, $this>
+     */
+    public function formularios(): HasMany
+    {
+        return $this->hasMany(est_model_formulario::class, 'gerenciamento_id');
+    }
+
+    /**
+     * Atalhos para a tela dentro dos módulos.
+     *
+     * @return HasMany<est_model_gerenciamento_icone, $this>
+     */
+    public function icones(): HasMany
+    {
+        return $this->hasMany(est_model_gerenciamento_icone::class, 'gerenciamento_id');
+    }
+
+    public function baseDoController(): string
+    {
+        return BaseGerenciamento::class;
+    }
+
+    protected function nomeBaseDoController(): string
+    {
+        return "{$this->tabela->sigla}_gerenciamento_".self::parteDoNome($this->nome);
     }
 
     /**

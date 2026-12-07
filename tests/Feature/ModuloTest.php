@@ -36,7 +36,7 @@ class ModuloTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_migration_creates_the_estrutura_module_with_the_modules_screen_in_its_menu(): void
+    public function test_seeder_creates_the_estrutura_module_with_the_modules_screen_in_its_menu(): void
     {
         $this->actingAs($this->superAdmin());
 

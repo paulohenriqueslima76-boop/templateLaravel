@@ -15,7 +15,7 @@ use Filament\Tables\Table;
 use Illuminate\Validation\Rules\Unique;
 
 /**
- * Grupos de botões: no topo da tela, um botão com seta que lista os botões dele.
+ * Grupos de botões de uma tela ou de um formulário: no topo, um botão com seta que lista os botões dele.
  */
 class GruposRelationManager extends RelationManager
 {
@@ -34,7 +34,7 @@ class GruposRelationManager extends RelationManager
                 ->label('Nome')
                 ->required()
                 ->maxLength(60)
-                ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule): Unique => $rule->where('gerenciamento_id', $this->getOwnerRecord()->getKey())),
+                ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule): Unique => $rule->where($this->getOwnerRecord()->grupos()->getForeignKeyName(), $this->getOwnerRecord()->getKey())),
 
             ColorPicker::make('cor')
                 ->label('Cor')
