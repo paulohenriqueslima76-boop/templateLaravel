@@ -5,13 +5,13 @@ namespace Tests\Feature;
 use App\Enums\Destino;
 use App\Filament\Resources\Tenants\Pages\CreateTenant;
 use App\Filament\Resources\Tenants\Pages\EditTenant;
-use App\Models\est_model_campo;
-use App\Models\est_model_formulario;
-use App\Models\est_model_gerenciamento;
-use App\Models\est_model_tabela;
-use App\Models\ModelBase;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Modulos\Base\ModelBase;
+use App\Modulos\est\Models\est_model_campo;
+use App\Modulos\est\Models\est_model_formulario;
+use App\Modulos\est\Models\est_model_gerenciamento;
+use App\Modulos\est\Models\est_model_tabela;
 use Filament\Actions\DeleteAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -80,8 +80,8 @@ class TenancyTest extends TestCase
     public function test_tela_de_gerenciamento_da_empresa_le_o_banco_dela(): void
     {
         // Uma "tabela das empresas" que, no teste, é a de usuários de cada banco.
-        if (! class_exists('App\\Models\\tst_model_pessoa')) {
-            class_alias(Pessoa::class, 'App\\Models\\tst_model_pessoa');
+        if (! class_exists('App\\Modulos\\tst\\Models\\tst_model_pessoa')) {
+            class_alias(Pessoa::class, 'App\\Modulos\\tst\\Models\\tst_model_pessoa');
         }
         $tabela = est_model_tabela::factory()->create(['nome' => 'pessoa', 'model' => 'tst_model_pessoa', 'destino' => Destino::Clientes]);
         $tela = est_model_gerenciamento::factory()->for($tabela, 'tabela')->create(['titulo' => 'Pessoas']);

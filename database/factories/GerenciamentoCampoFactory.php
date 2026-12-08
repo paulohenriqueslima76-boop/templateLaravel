@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Models\est_model_campo;
-use App\Models\est_model_gerenciamento;
-use App\Models\est_model_gerenciamento_campo;
+use App\Modulos\est\Models\est_model_campo;
+use App\Modulos\est\Models\est_model_gerenciamento;
+use App\Modulos\est\Models\est_model_gerenciamento_campo;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

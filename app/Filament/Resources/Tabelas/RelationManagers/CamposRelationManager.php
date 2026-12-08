@@ -4,8 +4,8 @@ namespace App\Filament\Resources\Tabelas\RelationManagers;
 
 use App\Actions\GerarArquivosDaTabela;
 use App\Enums\TipoCampo;
-use App\Models\est_model_campo;
-use App\Models\est_model_tabela;
+use App\Modulos\est\Models\est_model_campo;
+use App\Modulos\est\Models\est_model_tabela;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;

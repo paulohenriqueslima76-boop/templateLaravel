@@ -12,16 +12,16 @@ use App\Filament\Resources\Gerenciamentos\RelationManagers\IconesRelationManager
 use App\Filament\Resources\Icones\Pages\CreateIcone;
 use App\Filament\Resources\Tabelas\Pages\EditTabela;
 use App\Filament\Resources\Tabelas\RelationManagers\GerenciamentosRelationManager;
-use App\Http\Controllers\BaseGerenciamento;
-use App\Http\Controllers\ControllerBase;
-use App\Models\est_model_campo;
-use App\Models\est_model_gerenciamento;
-use App\Models\est_model_gerenciamento_botao;
-use App\Models\est_model_gerenciamento_grupo_botao;
-use App\Models\est_model_gerenciamento_icone;
-use App\Models\est_model_modulo;
-use App\Models\est_model_tabela;
 use App\Models\User;
+use App\Modulos\Base\BaseGerenciamento;
+use App\Modulos\Base\ControllerBase;
+use App\Modulos\est\Models\est_model_campo;
+use App\Modulos\est\Models\est_model_gerenciamento;
+use App\Modulos\est\Models\est_model_gerenciamento_botao;
+use App\Modulos\est\Models\est_model_gerenciamento_grupo_botao;
+use App\Modulos\est\Models\est_model_gerenciamento_icone;
+use App\Modulos\est\Models\est_model_modulo;
+use App\Modulos\est\Models\est_model_tabela;
 use Filament\Actions\CreateAction;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
@@ -160,7 +160,7 @@ class GerenciamentoTest extends TestCase
     public function test_screen_controller_restricts_the_grid_and_overrides_the_table_functions(): void
     {
         $tela = $this->tela(['nome' => 'proprio']);
-        class_alias(ControllerDaTela::class, 'App\\Http\\Controllers\\tst_gerenciamento_proprio');
+        class_alias(ControllerDaTela::class, 'App\\Modulos\\tst\\Gerenciamentos\\tst_gerenciamento_proprio');
         $botao = est_model_gerenciamento_botao::factory()->for($tela, 'gerenciamento')->create(['action' => 'aprovar', 'obrigatorio_selecao' => false]);
         $modulo = est_model_modulo::factory()->create();
 
@@ -236,7 +236,7 @@ class GerenciamentoTest extends TestCase
             ->assertNotified($mensagem);
 
         $this->assertNull(ControllerComAcoes::$recebidos);
-        $this->assertDatabaseCount('est_modulo', 4);
+        $this->assertDatabaseCount('est_modulo', 3);
     }
 
     public function test_buttons_are_enabled_in_the_browser_according_to_their_parameters(): void
@@ -258,9 +258,9 @@ class GerenciamentoTest extends TestCase
      */
     private function tela(array $atributos = []): est_model_gerenciamento
     {
-        if (! class_exists('App\\Models\\tst_model_acoes')) {
-            class_alias(est_model_modulo::class, 'App\\Models\\tst_model_acoes');
-            class_alias(ControllerComAcoes::class, 'App\\Http\\Controllers\\tst_controller_acoes');
+        if (! class_exists('App\\Modulos\\tst\\Models\\tst_model_acoes')) {
+            class_alias(est_model_modulo::class, 'App\\Modulos\\tst\\Models\\tst_model_acoes');
+            class_alias(ControllerComAcoes::class, 'App\\Modulos\\tst\\Controllers\\tst_controller_acoes');
         }
 
         $tabela = est_model_tabela::factory()->create(['nome' => 'acoes', 'model' => 'tst_model_acoes', 'controller' => 'tst_controller_acoes']);

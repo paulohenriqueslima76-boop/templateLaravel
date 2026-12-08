@@ -4,10 +4,10 @@ namespace Tests\Feature;
 
 use App\Filament\Pages\PaginaFormulario;
 use App\Filament\Pages\PaginaGerenciamento;
-use App\Models\est_model_gerenciamento;
-use App\Models\est_model_gerenciamento_icone;
-use App\Models\est_model_tabela;
 use App\Models\User;
+use App\Modulos\est\Models\est_model_gerenciamento;
+use App\Modulos\est\Models\est_model_gerenciamento_icone;
+use App\Modulos\est\Models\est_model_tabela;
 use Database\Seeders\DatabaseSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;

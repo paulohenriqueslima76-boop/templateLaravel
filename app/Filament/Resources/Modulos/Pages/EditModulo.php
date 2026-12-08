@@ -4,7 +4,7 @@ namespace App\Filament\Resources\Modulos\Pages;
 
 use App\Filament\Concerns\ComAbaGeral;
 use App\Filament\Resources\Modulos\ModuloResource;
-use App\Models\est_model_modulo;
+use App\Modulos\est\Models\est_model_modulo;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 

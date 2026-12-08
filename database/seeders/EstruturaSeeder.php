@@ -5,13 +5,13 @@ namespace Database\Seeders;
 use App\Enums\Destino;
 use App\Enums\TipoCampo;
 use App\Enums\TipoTabela;
-use App\Models\est_model_campo;
-use App\Models\est_model_modulo;
-use App\Models\est_model_tabela;
+use App\Modulos\est\Models\est_model_campo;
+use App\Modulos\est\Models\est_model_modulo;
+use App\Modulos\est\Models\est_model_tabela;
 use Illuminate\Database\Seeder;
 
 /**
- * Registros da própria estrutura: os módulos iniciais e, em est_tabela e
+ * Registros da própria estrutura: o módulo Estrutura e, em est_tabela e
  * est_campo, as tabelas do sistema. Pode ser executado várias vezes: o que já
  * existe não é alterado.
  */
@@ -156,25 +156,23 @@ class EstruturaSeeder extends Seeder
     }
 
     /**
-     * Estrutura guarda os cadastros e as telas do próprio sistema; Operacional é
-     * para as telas de uso do dia a dia, e começa vazio.
+     * O módulo Estrutura guarda os cadastros e as telas do próprio sistema.
      */
     private function modulos(): void
     {
-        $modulos = [
-            est_model_modulo::SIGLA_ESTRUTURA => ['Estrutura', 'Estrutura do sistema.', 'heroicon-o-squares-2x2', '#6366f1', Destino::Pai, true],
-            est_model_modulo::SIGLA_OPERACIONAL => ['Operacional', 'Telas de uso do dia a dia.', 'heroicon-o-briefcase', '#0ea5e9', Destino::Ambos, false],
-        ];
-
-        foreach ($modulos as $sigla => [$nome, $descricao, $icone, $cor, $destino, $padrao]) {
-            if (est_model_modulo::query()->where('sigla', $sigla)->exists()) {
-                continue;
-            }
-
-            (new est_model_modulo)
-                ->forceFill(compact('nome', 'sigla', 'descricao', 'icone', 'cor', 'destino', 'padrao'))
-                ->save();
+        if (est_model_modulo::query()->where('sigla', est_model_modulo::SIGLA_ESTRUTURA)->exists()) {
+            return;
         }
+
+        (new est_model_modulo)->forceFill([
+            'nome' => 'Estrutura',
+            'sigla' => est_model_modulo::SIGLA_ESTRUTURA,
+            'descricao' => 'Estrutura do sistema.',
+            'icone' => 'heroicon-o-squares-2x2',
+            'cor' => '#6366f1',
+            'destino' => Destino::Pai,
+            'padrao' => true,
+        ])->save();
     }
 
     /**

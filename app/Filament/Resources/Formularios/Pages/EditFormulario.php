@@ -2,11 +2,11 @@
 
 namespace App\Filament\Resources\Formularios\Pages;
 
-use App\Filament\Concerns\ComAbasNoMesmoCard;
 use App\Filament\Actions\GerarControllerAction;
+use App\Filament\Concerns\ComAbasNoMesmoCard;
 use App\Filament\Pages\PaginaFormulario;
 use App\Filament\Resources\Formularios\FormularioResource;
-use App\Models\est_model_formulario;
+use App\Modulos\est\Models\est_model_formulario;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;

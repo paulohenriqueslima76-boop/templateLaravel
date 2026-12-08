@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\Formularios\Schemas;
 
 use App\Actions\GerarControllerDaTela;
-use App\Models\est_model_formulario;
+use App\Modulos\est\Models\est_model_formulario;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;

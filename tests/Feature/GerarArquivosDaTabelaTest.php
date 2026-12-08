@@ -7,14 +7,15 @@ use App\Actions\GerarControllerDaTela;
 use App\Enums\Destino;
 use App\Enums\TipoCampo;
 use App\Exceptions\GeracaoDeArquivosException;
-use App\Http\Controllers\ts_controller_cliente;
-use App\Models\est_model_campo;
-use App\Models\est_model_formulario;
-use App\Models\est_model_gerenciamento;
-use App\Models\est_model_tabela;
-use App\Models\lg_model_cidade;
-use App\Models\lg_model_uf;
-use App\Models\ts_model_cidade;
+use App\Modulos\Base\PastaDoModulo;
+use App\Modulos\est\Models\est_model_campo;
+use App\Modulos\est\Models\est_model_formulario;
+use App\Modulos\est\Models\est_model_gerenciamento;
+use App\Modulos\est\Models\est_model_tabela;
+use App\Modulos\lg\Models\lg_model_cidade;
+use App\Modulos\lg\Models\lg_model_uf;
+use App\Modulos\ts\Controllers\ts_controller_cliente;
+use App\Modulos\ts\Models\ts_model_cidade;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
@@ -33,6 +34,7 @@ class GerarArquivosDaTabelaTest extends TestCase
         // Os arquivos são gerados numa pasta temporária, nunca no projeto.
         $this->pasta = storage_path('framework/testing/gerador-'.uniqid());
         $this->app->useAppPath("{$this->pasta}/app");
+        config(['modulos.pasta' => "{$this->pasta}/app/Modulos"]);
         $this->app->useDatabasePath("{$this->pasta}/database");
     }
 
@@ -61,8 +63,8 @@ class GerarArquivosDaTabelaTest extends TestCase
             (require $migration)->up();
         }
 
-        foreach (['Models/ts_model_cidade', 'Models/ts_model_cliente', 'Http/Controllers/ts_controller_cliente'] as $arquivo) {
-            require app_path("{$arquivo}.php");
+        foreach (['Models/ts_model_cidade', 'Models/ts_model_cliente', 'Controllers/ts_controller_cliente'] as $arquivo) {
+            require config('modulos.pasta')."/ts/{$arquivo}.php";
         }
 
         $cidadeSalva = ts_model_cidade::create(['NOME' => 'Recife']);
@@ -92,8 +94,8 @@ class GerarArquivosDaTabelaTest extends TestCase
         foreach (File::glob(database_path('migrations/*.php')) as $migration) {
             (require $migration)->up();
         }
-        require app_path('Models/lg_model_uf.php');
-        require app_path('Models/lg_model_cidade.php');
+        require PastaDoModulo::arquivo('lg', 'Models', 'lg_model_uf');
+        require PastaDoModulo::arquivo('lg', 'Models', 'lg_model_cidade');
 
         lg_model_uf::create(['SIGLA' => 'PE']);
         lg_model_cidade::create(['UF' => 'PE']);
@@ -116,7 +118,7 @@ class GerarArquivosDaTabelaTest extends TestCase
             GeracaoDeArquivosException::class,
             'Gere os arquivos dela novamente',
         );
-        $this->assertFileDoesNotExist(app_path("Models/{$cidade->model}.php"));
+        $this->assertFileDoesNotExist(PastaDoModulo::arquivo($cidade->sigla, 'Models', $cidade->model));
     }
 
     public function test_migration_goes_to_the_folders_of_the_chosen_destination(): void
@@ -136,7 +138,7 @@ class GerarArquivosDaTabelaTest extends TestCase
     {
         $tabela = est_model_tabela::factory()->create();
         app(GerarArquivosDaTabela::class)->handle($tabela);
-        $model = app_path("Models/{$tabela->model}.php");
+        $model = PastaDoModulo::arquivo($tabela->sigla, 'Models', $tabela->model);
         File::put($model, 'editado à mão');
 
         $mantidos = app(GerarArquivosDaTabela::class)->handle($tabela);
@@ -172,13 +174,28 @@ class GerarArquivosDaTabelaTest extends TestCase
         }
     }
 
+    public function test_relation_to_a_table_of_another_module_imports_its_model(): void
+    {
+        $uf = est_model_tabela::factory()->create(['sigla' => 'geo', 'nome' => 'uf']);
+        $cliente = est_model_tabela::factory()->create(['sigla' => 'com', 'nome' => 'cliente']);
+        est_model_campo::factory()->for($cliente, 'tabela')->create(['nome_fisico' => 'UF_ID', 'tabela_ligacao_id' => $uf->id]);
+
+        app(GerarArquivosDaTabela::class)->handle($uf);
+        app(GerarArquivosDaTabela::class)->handle($cliente);
+        require PastaDoModulo::arquivo('geo', 'Models', 'geo_model_uf');
+        require PastaDoModulo::arquivo('com', 'Models', 'com_model_cliente');
+
+        $classe = $cliente->classeDoModel();
+        $this->assertSame($uf->classeDoModel(), (new $classe)->uf()->getRelated()::class);
+    }
+
     public function test_screen_controllers_are_generated_once_and_never_overwritten(): void
     {
         $tela = est_model_gerenciamento::factory()->create();
         $formulario = est_model_formulario::factory()->for($tela, 'gerenciamento')->create();
 
         foreach ([[$tela, 'BaseGerenciamento'], [$formulario, 'BaseForm']] as [$dono, $base]) {
-            $arquivo = app_path("Http/Controllers/{$dono->controller}.php");
+            $arquivo = PastaDoModulo::arquivo('tst', $dono->tipoDePasta(), $dono->controller);
 
             $this->assertTrue(app(GerarControllerDaTela::class)->handle($dono));
             $this->assertStringContainsString("class {$dono->controller} extends {$base}", File::get($arquivo));

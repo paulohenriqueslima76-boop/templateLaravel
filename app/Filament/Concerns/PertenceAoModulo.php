@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Concerns;
 
-use App\Models\est_model_modulo;
+use App\Modulos\est\Models\est_model_modulo;
 
 /**
  * Coloca um resource ou página dentro de um módulo no menu lateral.

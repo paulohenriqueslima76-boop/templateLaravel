@@ -8,7 +8,7 @@ use App\Filament\Resources\Modulos\Pages\EditModulo;
 use App\Filament\Resources\Modulos\Pages\ListModulos;
 use App\Filament\Resources\Modulos\Schemas\ModuloForm;
 use App\Filament\Resources\Modulos\Tables\ModulosTable;
-use App\Models\est_model_modulo;
+use App\Modulos\est\Models\est_model_modulo;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;

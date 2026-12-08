@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Actions;
 
 use App\Exceptions\ExecucaoDeBotaoException;
-use App\Http\Controllers\ControllerBase;
-use App\Models\est_model_formulario;
-use App\Models\est_model_formulario_botao;
-use App\Models\est_model_gerenciamento;
-use App\Models\est_model_gerenciamento_botao;
+use App\Modulos\Base\ControllerBase;
+use App\Modulos\est\Models\est_model_formulario;
+use App\Modulos\est\Models\est_model_formulario_botao;
+use App\Modulos\est\Models\est_model_gerenciamento;
+use App\Modulos\est\Models\est_model_gerenciamento_botao;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use ReflectionClass;
@@ -32,7 +32,7 @@ class ExecutarBotao
     public const REGRA_ACTION = '/^[A-Za-z][A-Za-z0-9_]*$/';
 
     /**
-     * @param  EloquentCollection<int, covariant \App\Models\ModelBase>  $registros
+     * @param  EloquentCollection<int, covariant \App\Modulos\Base\ModelBase>  $registros
      */
     public function handle(est_model_gerenciamento_botao|est_model_formulario_botao $botao, EloquentCollection $registros): ?string
     {

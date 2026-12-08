@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\est_model_gerenciamento;
-use App\Models\est_model_gerenciamento_grupo_botao;
+use App\Modulos\est\Models\est_model_gerenciamento;
+use App\Modulos\est\Models\est_model_gerenciamento_grupo_botao;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

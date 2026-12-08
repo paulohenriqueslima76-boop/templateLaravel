@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Filament\Concerns;
 
-use App\Models\est_model_formulario_botao;
-use App\Models\est_model_gerenciamento_botao;
+use App\Modulos\est\Models\est_model_formulario_botao;
+use App\Modulos\est\Models\est_model_gerenciamento_botao;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -23,7 +23,7 @@ trait MontaBotoesDoTopo
      * Primeiro os botões soltos, depois os grupos; cada um na sua ordem.
      *
      * @param  Collection<int, est_model_gerenciamento_botao|est_model_formulario_botao>  $botoes
-     * @param  Collection<int, covariant \App\Models\ModelBase>  $grupos
+     * @param  Collection<int, covariant \App\Modulos\Base\ModelBase>  $grupos
      * @param  Closure(Action, est_model_gerenciamento_botao|est_model_formulario_botao): Action  $configurar
      * @return list<Action|ActionGroup>
      */

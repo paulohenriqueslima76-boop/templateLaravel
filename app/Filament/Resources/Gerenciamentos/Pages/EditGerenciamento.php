@@ -2,11 +2,11 @@
 
 namespace App\Filament\Resources\Gerenciamentos\Pages;
 
-use App\Filament\Concerns\ComAbasNoMesmoCard;
 use App\Filament\Actions\GerarControllerAction;
+use App\Filament\Concerns\ComAbasNoMesmoCard;
 use App\Filament\Pages\PaginaGerenciamento;
 use App\Filament\Resources\Gerenciamentos\GerenciamentoResource;
-use App\Models\est_model_gerenciamento;
+use App\Modulos\est\Models\est_model_gerenciamento;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;

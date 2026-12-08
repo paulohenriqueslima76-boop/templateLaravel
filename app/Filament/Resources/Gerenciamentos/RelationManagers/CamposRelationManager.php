@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\Gerenciamentos\RelationManagers;
 
 use App\Enums\TipoCampo;
-use App\Models\est_model_campo;
-use App\Models\est_model_gerenciamento_campo;
+use App\Modulos\est\Models\est_model_campo;
+use App\Modulos\est\Models\est_model_gerenciamento_campo;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;

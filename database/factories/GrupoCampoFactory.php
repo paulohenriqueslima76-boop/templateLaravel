@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\est_model_formulario;
-use App\Models\est_model_formulario_grupo_campo;
+use App\Modulos\est\Models\est_model_formulario;
+use App\Modulos\est\Models\est_model_formulario_grupo_campo;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

@@ -9,10 +9,10 @@ use App\Filament\Resources\Tabelas\Pages\CreateTabela;
 use App\Filament\Resources\Tabelas\Pages\EditTabela;
 use App\Filament\Resources\Tabelas\RelationManagers\CamposRelationManager;
 use App\Filament\Resources\Tabelas\RelationManagers\TraducaoRelationManager;
-use App\Models\est_model_campo;
-use App\Models\est_model_modulo;
-use App\Models\est_model_tabela;
 use App\Models\User;
+use App\Modulos\est\Models\est_model_campo;
+use App\Modulos\est\Models\est_model_modulo;
+use App\Modulos\est\Models\est_model_tabela;
 use Filament\Actions\CreateAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\Testing\TestAction;
@@ -47,8 +47,8 @@ class TabelaTest extends TestCase
         ], $tabelas->map->nomeFisico()->all());
 
         foreach ($tabelas as $tabela) {
-            $this->assertTrue(class_exists("App\\Models\\{$tabela->model}"));
-            $this->assertTrue(class_exists("App\\Http\\Controllers\\{$tabela->controller}"));
+            $this->assertTrue(class_exists($tabela->classeDoModel()));
+            $this->assertTrue(class_exists($tabela->classeDoController()));
             $this->assertEqualsCanonicalizing(
                 array_values(array_diff(Schema::getColumnListing($tabela->nomeFisico()), ['id', 'created_at', 'updated_at'])),
                 $tabela->campos->pluck('nome')->all(),
@@ -85,7 +85,7 @@ class TabelaTest extends TestCase
         est_model_modulo::factory()->paraClientes()->create(['sigla' => 'TS']);
 
         Livewire::test(CreateTabela::class)
-            ->set('data.sigla', 'TS')
+            ->set('data.sigla', 'ts')
             ->set('data.nome', 'Cliente')
             ->assertSchemaStateSet([
                 'model' => 'ts_model_cliente',

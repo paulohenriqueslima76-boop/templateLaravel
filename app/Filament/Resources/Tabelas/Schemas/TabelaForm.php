@@ -5,8 +5,8 @@ namespace App\Filament\Resources\Tabelas\Schemas;
 use App\Actions\GerarArquivosDaTabela;
 use App\Enums\Destino;
 use App\Enums\TipoTabela;
-use App\Models\est_model_modulo;
-use App\Models\est_model_tabela;
+use App\Modulos\est\Models\est_model_modulo;
+use App\Modulos\est\Models\est_model_tabela;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -26,13 +26,12 @@ class TabelaForm
                     ->columns(2)
                     ->columnSpanFull()
                     ->schema([
-                        TextInput::make('sigla')
-                            ->label('Sigla')
+                        Select::make('sigla')
+                            ->label('Módulo')
+                            ->helperText('A sigla dele vai no nome da tabela, e os arquivos ficam na pasta dele.')
                             ->required()
-                            ->live(onBlur: true)
-                            ->mutateStateForValidationUsing(fn (?string $state): string => self::normalizar($state))
-                            ->dehydrateStateUsing(fn (?string $state): string => self::normalizar($state))
-                            ->regex(GerarArquivosDaTabela::REGRA_SIGLA)
+                            ->options(fn (?est_model_tabela $record): array => self::siglas($record))
+                            ->live()
                             ->afterStateUpdated(function (Get $get, Set $set, ?string $state, string $operation): void {
                                 if ($operation !== 'create') {
                                     return;
@@ -81,9 +80,9 @@ class TabelaForm
                             ->default(Destino::Pai)
                             ->disabled(fn (?est_model_tabela $record): bool => $record?->padrao ?? false),
 
-                        self::campoDeArquivo('model', 'Model', 'app/Models'),
+                        self::campoDeArquivo('model', 'Model', 'Models'),
 
-                        self::campoDeArquivo('controller', 'Controller', 'app/Http/Controllers'),
+                        self::campoDeArquivo('controller', 'Controller', 'Controllers'),
                     ]),
             ]);
     }
@@ -92,12 +91,27 @@ class TabelaForm
     {
         return TextInput::make($nome)
             ->label($rotulo)
-            ->helperText("Nome do arquivo em {$pasta}.")
+            ->helperText(fn (Get $get): string => 'Nome do arquivo em app/Modulos/'.(self::normalizar($get('sigla')) ?: '{módulo}')."/{$pasta}.")
             ->required()
             ->maxLength(100)
             ->regex(GerarArquivosDaTabela::REGRA_CLASSE)
             ->unique(ignoreRecord: true)
             ->disabled(fn (?est_model_tabela $record): bool => $record?->padrao ?? false);
+    }
+
+    /**
+     * Siglas dos módulos, em minúsculas. A de uma tabela existente continua na
+     * lista mesmo que o módulo dela tenha sido excluído.
+     *
+     * @return array<string, string>
+     */
+    private static function siglas(?est_model_tabela $tabela): array
+    {
+        $siglas = est_model_modulo::query()->orderBy('id')->get()
+            ->mapWithKeys(fn (est_model_modulo $modulo): array => [Str::lower($modulo->sigla) => "{$modulo->nome} ({$modulo->sigla})"])
+            ->all();
+
+        return $tabela === null ? $siglas : $siglas + [$tabela->sigla => $tabela->sigla];
     }
 
     private static function preencherArquivos(Get $get, Set $set): void

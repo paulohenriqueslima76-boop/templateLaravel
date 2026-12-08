@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Tabelas\RelationManagers;
 
-use App\Models\est_model_campo;
+use App\Modulos\est\Models\est_model_campo;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Resources\RelationManagers\RelationManager;

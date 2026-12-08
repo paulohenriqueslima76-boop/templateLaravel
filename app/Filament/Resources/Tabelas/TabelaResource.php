@@ -11,8 +11,8 @@ use App\Filament\Resources\Tabelas\RelationManagers\GerenciamentosRelationManage
 use App\Filament\Resources\Tabelas\RelationManagers\TraducaoRelationManager;
 use App\Filament\Resources\Tabelas\Schemas\TabelaForm;
 use App\Filament\Resources\Tabelas\Tables\TabelasTable;
-use App\Models\est_model_modulo;
-use App\Models\est_model_tabela;
+use App\Modulos\est\Models\est_model_modulo;
+use App\Modulos\est\Models\est_model_tabela;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;

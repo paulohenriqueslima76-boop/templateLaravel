@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\Icones\Schemas;
 
 use App\Filament\Concerns\TemSeletorDeIcone;
-use App\Models\est_model_gerenciamento;
-use App\Models\est_model_modulo;
+use App\Modulos\est\Models\est_model_gerenciamento;
+use App\Modulos\est\Models\est_model_modulo;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;

@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\est_model_gerenciamento;
-use App\Models\est_model_tabela;
+use App\Modulos\est\Models\est_model_gerenciamento;
+use App\Modulos\est\Models\est_model_tabela;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

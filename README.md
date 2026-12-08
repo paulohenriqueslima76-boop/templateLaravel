@@ -14,8 +14,8 @@ Entre em `/admin` com `admin@admin.com` / `password` (mude com `ADMIN_EMAIL` e `
 
 As migrations criam só o esquema. Os dados vêm do `DatabaseSeeder`, que pode ser executado de novo sem duplicar nem desfazer ajustes:
 
-- `EstruturaSeeder`: os módulos **Estrutura** e **Operacional** e o cadastro das tabelas e campos do sistema.
-- `TelasDaEstruturaSeeder`: para cada tabela do sistema, um gerenciamento, um formulário e o botão **Visualizar**. Só Tabelas, Gerenciamentos, Ícones e Formulários ganham ícone, no módulo Estrutura; Operacional começa vazio.
+- `EstruturaSeeder`: o módulo **Estrutura** e o cadastro das tabelas e campos do sistema.
+- `TelasDaEstruturaSeeder`: para cada tabela do sistema, um gerenciamento, um formulário e o botão **Visualizar**. Só Tabelas, Gerenciamentos, Ícones e Formulários ganham ícone, no módulo Estrutura.
 - Permissões do Shield e o administrador.
 
 ## Como funciona
@@ -41,7 +41,7 @@ Para ela aparecer no menu, crie um **ícone** (cadastro **Ícones** ou aba **Íc
 
 ### Controllers das telas
 
-Cada gerenciamento e cada formulário tem um controller próprio em `app/Http/Controllers`, criado pelo botão **Gerar controller** (um arquivo existente nunca é reescrito):
+Cada gerenciamento e cada formulário tem um controller próprio na pasta do módulo, criado pelo botão **Gerar controller** (um arquivo existente nunca é reescrito):
 
 | | Nome | Herda de | Pode sobrescrever |
 |---|---|---|---|
@@ -86,6 +86,24 @@ Formulários de tabelas do próprio sistema são apenas para consulta.
 No desktop (a partir de 1024px), o que é aberto pelo menu, por um ícone, pelo botão que abre formulário ou pela seta do FK vira uma **janela** na barra de baixo, e continua como estava enquanto você usa outra. A mesma tela pode ser aberta várias vezes (`Tabelas`, `Tabelas (2)`...). São no máximo 5 (o contador no canto direito mostra quantas há): a sexta fecha a mais antiga. Se a janela a fechar tem alterações não salvas, ela é mostrada com a pergunta **Salvar? Sim / Não / Cancelar**. No celular não há janelas: cada link só abre a tela.
 
 O código está em `resources/js/janelas.js` (a barra), `resources/views/filament/janelas` (visual, com componentes do Filament) e `app/Filament/Janelas.php` (a ligação com os painéis; o limite é `Janelas::LIMITE`).
+
+## Pastas dos módulos
+
+Cada módulo tem uma pasta em `app/Modulos` com o nome da sigla, criada junto com ele (fora de produção). Excluir o módulo não apaga a pasta.
+
+```
+app/Modulos/
+├── Base/               ModelBase, ControllerBase, BaseGerenciamento, BaseForm
+├── est/
+│   ├── Models/         est_model_{tabela}
+│   ├── Controllers/    est_controller_{tabela}
+│   ├── Gerenciamentos/ est_gerenciamento_{nome}
+│   ├── Formularios/    est_form_{gerenciamento}_{nome físico}
+│   └── Policies/       geradas pelo Shield
+└── {sigla}/            as mesmas pastas, para cada módulo criado
+```
+
+A sigla de uma tabela é a de um módulo: é a pasta dele que recebe os arquivos gerados. As migrations continuam em `database/migrations`.
 
 ## Arquivos principais
 

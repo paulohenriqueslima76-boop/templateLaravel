@@ -3,8 +3,8 @@
 namespace Database\Factories;
 
 use App\Enums\TipoCampo;
-use App\Models\est_model_campo;
-use App\Models\est_model_tabela;
+use App\Modulos\est\Models\est_model_campo;
+use App\Modulos\est\Models\est_model_tabela;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

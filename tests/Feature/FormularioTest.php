@@ -14,20 +14,20 @@ use App\Filament\Resources\Formularios\RelationManagers\TabsRelationManager;
 use App\Filament\Resources\Gerenciamentos\Pages\EditGerenciamento;
 use App\Filament\Resources\Gerenciamentos\RelationManagers\BotoesRelationManager;
 use App\Filament\Resources\Gerenciamentos\RelationManagers\CamposRelationManager;
-use App\Http\Controllers\BaseForm;
-use App\Http\Controllers\ControllerBase;
-use App\Models\est_model_campo;
-use App\Models\est_model_formulario;
-use App\Models\est_model_formulario_botao;
-use App\Models\est_model_formulario_grupo_campo;
-use App\Models\est_model_formulario_tab;
-use App\Models\est_model_gerenciamento;
-use App\Models\est_model_gerenciamento_botao;
-use App\Models\est_model_tabela;
-use App\Models\frm_model_cidade;
-use App\Models\frm_model_uf;
-use App\Models\ModelBase;
 use App\Models\User;
+use App\Modulos\Base\BaseForm;
+use App\Modulos\Base\ControllerBase;
+use App\Modulos\Base\ModelBase;
+use App\Modulos\est\Models\est_model_campo;
+use App\Modulos\est\Models\est_model_formulario;
+use App\Modulos\est\Models\est_model_formulario_botao;
+use App\Modulos\est\Models\est_model_formulario_grupo_campo;
+use App\Modulos\est\Models\est_model_formulario_tab;
+use App\Modulos\est\Models\est_model_gerenciamento;
+use App\Modulos\est\Models\est_model_gerenciamento_botao;
+use App\Modulos\est\Models\est_model_tabela;
+use App\Modulos\frm\Models\frm_model_cidade;
+use App\Modulos\frm\Models\frm_model_uf;
 use Filament\Actions\CreateAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\Testing\TestAction;
@@ -100,7 +100,7 @@ class FormularioTest extends TestCase
 
     public function test_form_controller_can_change_the_data_before_saving_and_act_after(): void
     {
-        class_alias(FormularioComGanchos::class, 'App\\Http\\Controllers\\frm_form_com_ganchos');
+        class_alias(FormularioComGanchos::class, 'App\\Modulos\\frm\\Formularios\\frm_form_com_ganchos');
         $this->formulario->update(['controller' => 'frm_form_com_ganchos']);
 
         $this->abrirFormulario()
@@ -222,7 +222,7 @@ class FormularioTest extends TestCase
             ->call('salvar')
             ->assertForbidden();
 
-        $this->assertDatabaseCount('est_modulo', 2);
+        $this->assertDatabaseCount('est_modulo', 1);
     }
 
     public function test_grid_searches_and_sorts_only_the_fields_marked_for_it_using_translations(): void
@@ -529,6 +529,7 @@ class FormularioTest extends TestCase
         $pasta = storage_path('framework/testing/formulario');
         File::deleteDirectory($pasta);
         $this->app->useAppPath("{$pasta}/app");
+        config(['modulos.pasta' => "{$pasta}/app/Modulos"]);
         $this->app->useDatabasePath("{$pasta}/database");
 
         app(GerarArquivosDaTabela::class)->handle($uf);
@@ -539,10 +540,10 @@ class FormularioTest extends TestCase
         }
 
         // Classes só podem ser declaradas uma vez por processo.
-        if (! class_exists('App\\Models\\frm_model_cidade', false)) {
-            require "{$pasta}/app/Models/frm_model_uf.php";
-            require "{$pasta}/app/Models/frm_model_cidade.php";
-            class_alias(ControllerDeCidade::class, 'App\\Http\\Controllers\\frm_controller_cidade');
+        if (! class_exists('App\\Modulos\\frm\\Models\\frm_model_cidade', false)) {
+            require "{$pasta}/app/Modulos/frm/Models/frm_model_uf.php";
+            require "{$pasta}/app/Modulos/frm/Models/frm_model_cidade.php";
+            class_alias(ControllerDeCidade::class, 'App\\Modulos\\frm\\Controllers\\frm_controller_cidade');
         }
 
         $this->app->useAppPath(base_path('app'));
@@ -580,7 +581,7 @@ class ControllerDeCidade extends ControllerBase
 {
     public function model(): string
     {
-        return 'App\\Models\\frm_model_cidade';
+        return 'App\\Modulos\\frm\\Models\\frm_model_cidade';
     }
 
     public function marcarComoCapital(Collection $registros): string

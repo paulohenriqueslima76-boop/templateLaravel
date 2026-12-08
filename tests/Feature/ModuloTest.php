@@ -5,13 +5,15 @@ namespace Tests\Feature;
 use App\Enums\Destino;
 use App\Filament\Resources\Modulos\Pages\CreateModulo;
 use App\Filament\Resources\Modulos\Pages\EditModulo;
-use App\Models\est_model_modulo;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Modulos\est\Models\est_model_modulo;
 use Filament\Actions\DeleteAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -154,5 +156,45 @@ class ModuloTest extends TestCase
             ->fillForm(['nome' => 'Outro nome'])
             ->call('save')
             ->assertDispatched('janela-salva');
+    }
+
+    public function test_each_new_module_gets_its_folders_by_type(): void
+    {
+        $this->actingAs($this->superAdmin());
+        $pasta = config('modulos.pasta').'/log';
+        File::deleteDirectory($pasta);
+
+        Livewire::test(CreateModulo::class)
+            ->fillForm(['nome' => 'Logística', 'sigla' => 'log', 'icone' => 'heroicon-o-truck', 'cor' => '#000000', 'destino' => 'pai'])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        foreach (['Models', 'Controllers', 'Gerenciamentos', 'Formularios'] as $tipo) {
+            $this->assertFileExists("{$pasta}/{$tipo}/.gitkeep");
+        }
+
+        File::deleteDirectory($pasta);
+    }
+
+    public function test_sigla_that_cannot_be_a_folder_is_refused(): void
+    {
+        $this->actingAs($this->superAdmin());
+
+        foreach (['base', '1ab', 'a b', '../x'] as $sigla) {
+            Livewire::test(CreateModulo::class)
+                ->fillForm(['nome' => "Módulo {$sigla}", 'sigla' => $sigla, 'icone' => 'heroicon-o-truck', 'cor' => '#000000', 'destino' => 'pai'])
+                ->call('create')
+                ->assertHasFormErrors(['sigla']);
+        }
+    }
+
+    public function test_system_models_keep_their_policies(): void
+    {
+        foreach (['modulo', 'tabela', 'gerenciamento', 'gerenciamento_icone', 'formulario'] as $nome) {
+            $this->assertInstanceOf(
+                "App\\Modulos\\est\\Policies\\est_model_{$nome}Policy",
+                Gate::getPolicyFor("App\\Modulos\\est\\Models\\est_model_{$nome}"),
+            );
+        }
     }
 }

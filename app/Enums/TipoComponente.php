@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
-use App\Models\est_model_campo;
+use App\Modulos\est\Models\est_model_campo;
 use Filament\Support\Contracts\HasLabel;
 
 /**

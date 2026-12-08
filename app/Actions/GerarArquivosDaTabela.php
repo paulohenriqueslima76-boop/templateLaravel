@@ -6,9 +6,10 @@ namespace App\Actions;
 
 use App\Enums\Destino;
 use App\Exceptions\GeracaoDeArquivosException;
-use App\Models\est_model_campo;
-use App\Models\est_model_tabela;
-use App\Models\ModelBase;
+use App\Modulos\Base\ModelBase;
+use App\Modulos\Base\PastaDoModulo;
+use App\Modulos\est\Models\est_model_campo;
+use App\Modulos\est\Models\est_model_tabela;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
@@ -46,8 +47,8 @@ class GerarArquivosDaTabela
         $this->validar($tabela, $campos);
 
         $arquivos = [
-            app_path("Models/{$tabela->model}.php") => $this->model($tabela, $campos),
-            app_path("Http/Controllers/{$tabela->controller}.php") => $this->controller($tabela),
+            PastaDoModulo::arquivo($tabela->sigla, 'Models', $tabela->model) => $this->model($tabela, $campos),
+            PastaDoModulo::arquivo($tabela->sigla, 'Controllers', $tabela->controller) => $this->controller($tabela),
         ];
 
         $migration = $this->migration($tabela, $campos);
@@ -90,7 +91,7 @@ class GerarArquivosDaTabela
             throw new GeracaoDeArquivosException('Os arquivos das tabelas do sistema já existem e não são gerados por aqui.');
         }
 
-        $this->exigir(self::REGRA_SIGLA, $tabela->sigla, 'Sigla');
+        $this->exigirSigla($tabela->sigla);
         $this->exigir(self::REGRA_NOME, $tabela->nome, 'Nome');
         $this->exigir(self::REGRA_CLASSE, $tabela->model, 'Model');
         $this->exigir(self::REGRA_CLASSE, $tabela->controller, 'Controller');
@@ -126,7 +127,7 @@ class GerarArquivosDaTabela
             return;
         }
 
-        $this->exigir(self::REGRA_SIGLA, $referencia->sigla, 'Sigla');
+        $this->exigirSigla($referencia->sigla);
         $this->exigir(self::REGRA_NOME, $referencia->nome, 'Nome');
         $this->exigir(self::REGRA_CLASSE, $referencia->model, 'Model');
 
@@ -192,6 +193,13 @@ class GerarArquivosDaTabela
         return $campo->tabelaLigacao->padrao ? Str::lower($coluna) : $coluna;
     }
 
+    private function exigirSigla(string $sigla): void
+    {
+        if (! PastaDoModulo::siglaValida($sigla)) {
+            throw new GeracaoDeArquivosException("Sigla inválida: {$sigla}");
+        }
+    }
+
     private function exigir(string $regra, string $valor, string $campo): void
     {
         if (preg_match($regra, $valor) !== 1) {
@@ -243,6 +251,7 @@ class GerarArquivosDaTabela
     private function model(est_model_tabela $tabela, Collection $campos): string
     {
         $imports = [
+            'App\Modulos\Base\ModelBase',
             'Illuminate\Database\Eloquent\Attributes\Fillable',
             'Illuminate\Database\Eloquent\Attributes\Table',
         ];
@@ -282,6 +291,12 @@ class GerarArquivosDaTabela
 
         foreach ($campos->filter(fn (est_model_campo $campo): bool => $campo->tabelaLigacao !== null) as $campo) {
             $imports[] = 'Illuminate\Database\Eloquent\Relations\BelongsTo';
+
+            // Um model do mesmo módulo está no mesmo namespace.
+            if ($campo->tabelaLigacao->sigla !== $tabela->sigla) {
+                $imports[] = $campo->tabelaLigacao->classeDoModel();
+            }
+
             $metodo = Str::camel(Str::beforeLast(Str::lower($campo->nome_fisico), '_id'));
 
             // Não pode repetir outra relação nem um método do Eloquent.
@@ -305,7 +320,7 @@ class GerarArquivosDaTabela
         return <<<PHP
         <?php
 
-        namespace App\Models;
+        namespace App\Modulos\\{$tabela->sigla}\Models;
 
         {$usos}
 
@@ -324,9 +339,10 @@ class GerarArquivosDaTabela
         return <<<PHP
         <?php
 
-        namespace App\Http\Controllers;
+        namespace App\Modulos\\{$tabela->sigla}\Controllers;
 
-        use App\Models\\{$tabela->model};
+        use App\Modulos\Base\ControllerBase;
+        use App\Modulos\\{$tabela->sigla}\Models\\{$tabela->model};
 
         class {$tabela->controller} extends ControllerBase
         {

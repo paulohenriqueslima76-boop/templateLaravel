@@ -3,7 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\Destino;
-use App\Models\est_model_modulo;
+use App\Modulos\est\Models\est_model_modulo;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

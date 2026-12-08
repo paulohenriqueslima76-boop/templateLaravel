@@ -4,7 +4,7 @@ namespace App\Filament\Resources\Tabelas\RelationManagers;
 
 use App\Filament\Resources\Gerenciamentos\GerenciamentoResource;
 use App\Filament\Resources\Gerenciamentos\Schemas\GerenciamentoForm;
-use App\Models\est_model_gerenciamento;
+use App\Modulos\est\Models\est_model_gerenciamento;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;

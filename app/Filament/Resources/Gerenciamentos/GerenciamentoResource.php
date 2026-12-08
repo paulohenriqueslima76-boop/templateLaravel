@@ -4,11 +4,8 @@ namespace App\Filament\Resources\Gerenciamentos;
 
 use App\Filament\Concerns\PertenceAoModulo;
 use App\Filament\Resources\Gerenciamentos\Pages\CreateGerenciamento;
-use App\Filament\Resources\Gerenciamentos\Pages\ListGerenciamentos;
-use App\Filament\Resources\Gerenciamentos\Tables\GerenciamentosTable;
-use App\Models\est_model_modulo;
-use Filament\Tables\Table;
 use App\Filament\Resources\Gerenciamentos\Pages\EditGerenciamento;
+use App\Filament\Resources\Gerenciamentos\Pages\ListGerenciamentos;
 use App\Filament\Resources\Gerenciamentos\RelationManagers\BotoesRelationManager;
 use App\Filament\Resources\Gerenciamentos\RelationManagers\CamposRelationManager;
 use App\Filament\Resources\Gerenciamentos\RelationManagers\FiltrosRelationManager;
@@ -16,10 +13,12 @@ use App\Filament\Resources\Gerenciamentos\RelationManagers\FormulariosRelationMa
 use App\Filament\Resources\Gerenciamentos\RelationManagers\GruposRelationManager;
 use App\Filament\Resources\Gerenciamentos\RelationManagers\IconesRelationManager;
 use App\Filament\Resources\Gerenciamentos\Schemas\GerenciamentoForm;
-use App\Filament\Resources\Tabelas\TabelaResource;
-use App\Models\est_model_gerenciamento;
+use App\Filament\Resources\Gerenciamentos\Tables\GerenciamentosTable;
+use App\Modulos\est\Models\est_model_gerenciamento;
+use App\Modulos\est\Models\est_model_modulo;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
+use Filament\Tables\Table;
 
 /**
  * Telas de data grid. Também podem ser criadas pela aba Gerenciamento da tabela.

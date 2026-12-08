@@ -3,9 +3,9 @@
 namespace Database\Factories;
 
 use App\Enums\TipoComponente;
-use App\Models\est_model_campo;
-use App\Models\est_model_formulario;
-use App\Models\est_model_formulario_campo;
+use App\Modulos\est\Models\est_model_campo;
+use App\Modulos\est\Models\est_model_formulario;
+use App\Modulos\est\Models\est_model_formulario_campo;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

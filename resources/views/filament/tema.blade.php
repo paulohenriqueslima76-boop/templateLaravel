@@ -2,6 +2,9 @@
     /* Ícone de cada módulo no menu, na cor cadastrada. */
     .modulo-grupo > .fi-sidebar-group-btn > .fi-icon { color: var(--modulo-cor); }
 
+    /* Itens dos módulos sem as bolinhas e a linha. O espaço fica, para os nomes seguirem alinhados. */
+    .fi-sidebar-item-grouped-border > * { display: none; }
+
     /* Tabela dentro de uma aba: sem card dentro de card. */
     .fi-sc-tabs.fi-contained .fi-ta-ctn { box-shadow: none; }
 

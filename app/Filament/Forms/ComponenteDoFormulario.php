@@ -7,7 +7,7 @@ namespace App\Filament\Forms;
 use App\Enums\TipoCampo;
 use App\Enums\TipoComponente;
 use App\Filament\Forms\Components\CampoFk;
-use App\Models\est_model_formulario_campo;
+use App\Modulos\est\Models\est_model_formulario_campo;
 use Closure;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\ColorPicker;

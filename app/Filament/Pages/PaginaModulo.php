@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Filament\Pages;
 
 use App\Filament\Concerns\PertenceAoModulo;
-use App\Models\est_model_gerenciamento_icone;
-use App\Models\est_model_modulo;
+use App\Modulos\est\Models\est_model_gerenciamento_icone;
+use App\Modulos\est\Models\est_model_modulo;
 use Filament\Facades\Filament;
 use Filament\Navigation\NavigationGroup;
 use Filament\Navigation\NavigationItem;

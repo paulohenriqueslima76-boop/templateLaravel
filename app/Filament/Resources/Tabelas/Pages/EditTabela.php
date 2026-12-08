@@ -5,7 +5,7 @@ namespace App\Filament\Resources\Tabelas\Pages;
 use App\Filament\Concerns\ComAbasNoMesmoCard;
 use App\Filament\Resources\Tabelas\Actions\GerarArquivosAction;
 use App\Filament\Resources\Tabelas\TabelaResource;
-use App\Models\est_model_tabela;
+use App\Modulos\est\Models\est_model_tabela;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 

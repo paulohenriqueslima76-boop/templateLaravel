@@ -4,11 +4,11 @@ namespace Database\Seeders;
 
 use App\Enums\TipoCampo;
 use App\Enums\TipoComponente;
-use App\Models\est_model_campo;
-use App\Models\est_model_formulario;
-use App\Models\est_model_gerenciamento;
-use App\Models\est_model_modulo;
-use App\Models\est_model_tabela;
+use App\Modulos\est\Models\est_model_campo;
+use App\Modulos\est\Models\est_model_formulario;
+use App\Modulos\est\Models\est_model_gerenciamento;
+use App\Modulos\est\Models\est_model_modulo;
+use App\Modulos\est\Models\est_model_tabela;
 use Illuminate\Database\Seeder;
 
 /**
@@ -17,7 +17,7 @@ use Illuminate\Database\Seeder;
  * cadastro do Filament). Depende do EstruturaSeeder.
  *
  * Uma tela que já existe não é alterada, para não desfazer ajustes feitos nela.
- * Os controllers destas telas são versionados em app/Http/Controllers.
+ * Os controllers destas telas são versionados em app/Modulos/est.
  */
 class TelasDaEstruturaSeeder extends Seeder
 {

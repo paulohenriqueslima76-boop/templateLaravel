@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Gerenciamentos\RelationManagers;
 
-use App\Models\est_model_gerenciamento_filtro;
+use App\Modulos\est\Models\est_model_gerenciamento_filtro;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\Select;

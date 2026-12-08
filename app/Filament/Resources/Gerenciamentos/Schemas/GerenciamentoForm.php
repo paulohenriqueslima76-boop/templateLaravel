@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\Gerenciamentos\Schemas;
 
 use App\Actions\GerarControllerDaTela;
-use App\Models\est_model_gerenciamento;
-use App\Models\est_model_tabela;
+use App\Modulos\est\Models\est_model_gerenciamento;
+use App\Modulos\est\Models\est_model_tabela;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;

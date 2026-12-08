@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Observers;
 
-use App\Models\est_model_campo;
-use App\Models\est_model_tabela;
+use App\Modulos\est\Models\est_model_campo;
+use App\Modulos\est\Models\est_model_tabela;
 
 class TabelaObserver
 {

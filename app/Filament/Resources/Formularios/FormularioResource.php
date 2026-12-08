@@ -4,21 +4,20 @@ namespace App\Filament\Resources\Formularios;
 
 use App\Filament\Concerns\PertenceAoModulo;
 use App\Filament\Resources\Formularios\Pages\CreateFormulario;
-use App\Filament\Resources\Formularios\Pages\ListFormularios;
-use App\Filament\Resources\Formularios\Tables\FormulariosTable;
-use App\Models\est_model_modulo;
-use Filament\Tables\Table;
-use App\Filament\Resources\Gerenciamentos\GerenciamentoResource;
-use App\Filament\Resources\Gerenciamentos\RelationManagers\GruposRelationManager;
 use App\Filament\Resources\Formularios\Pages\EditFormulario;
+use App\Filament\Resources\Formularios\Pages\ListFormularios;
 use App\Filament\Resources\Formularios\RelationManagers\BotoesRelationManager;
 use App\Filament\Resources\Formularios\RelationManagers\ComponentesRelationManager;
 use App\Filament\Resources\Formularios\RelationManagers\GruposDeCampoRelationManager;
 use App\Filament\Resources\Formularios\RelationManagers\TabsRelationManager;
 use App\Filament\Resources\Formularios\Schemas\FormularioForm;
-use App\Models\est_model_formulario;
+use App\Filament\Resources\Formularios\Tables\FormulariosTable;
+use App\Filament\Resources\Gerenciamentos\RelationManagers\GruposRelationManager;
+use App\Modulos\est\Models\est_model_formulario;
+use App\Modulos\est\Models\est_model_modulo;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
+use Filament\Tables\Table;
 
 /**
  * Formulários. Também podem ser criados pela aba Formulários do gerenciamento.

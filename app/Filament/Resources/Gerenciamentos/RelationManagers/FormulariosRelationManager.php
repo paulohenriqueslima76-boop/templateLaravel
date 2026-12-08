@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\Gerenciamentos\RelationManagers;
 
 use App\Filament\Resources\Formularios\FormularioResource;
-use App\Models\est_model_formulario;
 use App\Filament\Resources\Formularios\Schemas\FormularioForm;
+use App\Modulos\est\Models\est_model_formulario;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;

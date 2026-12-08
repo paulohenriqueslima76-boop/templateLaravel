@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\Tabelas\Tables;
 
 use App\Filament\Resources\Tabelas\Actions\GerarArquivosAction;
-use App\Models\est_model_tabela;
+use App\Modulos\est\Models\est_model_tabela;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;

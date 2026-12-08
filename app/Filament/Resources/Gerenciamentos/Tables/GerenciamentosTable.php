@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Gerenciamentos\Tables;
 
-use App\Models\est_model_gerenciamento;
+use App\Modulos\est\Models\est_model_gerenciamento;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;

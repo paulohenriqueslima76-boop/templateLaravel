@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Actions;
 
 use App\Exceptions\GeracaoDeArquivosException;
-use App\Models\est_model_formulario;
-use App\Models\est_model_gerenciamento;
+use App\Modulos\Base\PastaDoModulo;
+use App\Modulos\est\Models\est_model_formulario;
+use App\Modulos\est\Models\est_model_gerenciamento;
 use Illuminate\Support\Facades\File;
 
 /**
@@ -37,7 +38,13 @@ class GerarControllerDaTela
             throw new GeracaoDeArquivosException("Controller inválido: {$tela->controller}");
         }
 
-        $caminho = app_path("Http/Controllers/{$tela->controller}.php");
+        $sigla = $tela->siglaDaPasta();
+
+        if (! PastaDoModulo::siglaValida($sigla)) {
+            throw new GeracaoDeArquivosException("Sigla inválida: {$sigla}");
+        }
+
+        $caminho = PastaDoModulo::arquivo($sigla, $tela->tipoDePasta(), $tela->controller);
 
         if (File::exists($caminho)) {
             return false;
@@ -49,7 +56,9 @@ class GerarControllerDaTela
         File::put($caminho, <<<PHP
         <?php
 
-        namespace App\Http\Controllers;
+        namespace App\Modulos\\{$sigla}\\{$tela->tipoDePasta()};
+
+        use App\Modulos\Base\\{$base};
 
         class {$tela->controller} extends {$base} {}
 

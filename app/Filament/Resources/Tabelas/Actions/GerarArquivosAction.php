@@ -5,7 +5,7 @@ namespace App\Filament\Resources\Tabelas\Actions;
 use App\Actions\GerarArquivosDaTabela;
 use App\Enums\Destino;
 use App\Exceptions\GeracaoDeArquivosException;
-use App\Models\est_model_tabela;
+use App\Modulos\est\Models\est_model_tabela;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;

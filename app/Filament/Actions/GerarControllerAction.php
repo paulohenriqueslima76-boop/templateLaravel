@@ -4,8 +4,8 @@ namespace App\Filament\Actions;
 
 use App\Actions\GerarControllerDaTela;
 use App\Exceptions\GeracaoDeArquivosException;
-use App\Models\est_model_formulario;
-use App\Models\est_model_gerenciamento;
+use App\Modulos\est\Models\est_model_formulario;
+use App\Modulos\est\Models\est_model_gerenciamento;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
@@ -34,7 +34,7 @@ class GerarControllerAction
                 Notification::make()
                     ->success()
                     ->title($criado ? 'Controller gerado.' : 'O controller já existe e foi mantido.')
-                    ->body("app/Http/Controllers/{$record->controller}.php")
+                    ->body("app/Modulos/{$record->siglaDaPasta()}/{$record->tipoDePasta()}/{$record->controller}.php")
                     ->send();
             });
     }

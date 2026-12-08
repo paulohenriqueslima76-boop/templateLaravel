@@ -6,8 +6,8 @@ namespace App\Filament\Forms\Components;
 
 use App\Filament\Forms\SelecionarRegistroLigado;
 use App\Filament\Pages\PaginaGerenciamento;
-use App\Models\est_model_campo;
-use App\Models\est_model_gerenciamento;
+use App\Modulos\est\Models\est_model_campo;
+use App\Modulos\est\Models\est_model_gerenciamento;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Concerns\HasAffixes;
