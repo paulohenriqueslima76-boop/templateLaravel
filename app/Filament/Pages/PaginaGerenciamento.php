@@ -142,6 +142,7 @@ class PaginaGerenciamento extends Page implements HasTable
             ->orderBy('id')
             ->get()
             ->filter(fn (est_model_gerenciamento_icone $icone): bool => $icone->gerenciamento->motivoIndisponivel() === null)
+            ->filter(fn (est_model_gerenciamento_icone $icone): bool => $icone->gerenciamento->tabela->permite('viewAny'))
             // Sem permissão no cadastro, o ícone dele não aparece.
             ->filter(function (est_model_gerenciamento_icone $icone): bool {
                 $cadastro = static::cadastroDoIcone($icone);
@@ -158,6 +159,7 @@ class PaginaGerenciamento extends Page implements HasTable
         $this->registroFiltrado = request()->query('registro') === null ? null : (string) request()->query('registro');
 
         abort_if($this->tela === null || $this->tela->motivoIndisponivel() !== null, 404);
+        abort_unless($this->tela->tabela->permite('viewAny'), 403);
     }
 
     #[Computed]

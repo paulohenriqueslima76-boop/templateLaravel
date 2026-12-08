@@ -12,6 +12,6 @@
     </form>
 
     @if ($this->somenteLeitura())
-        <p>Tabela do sistema: este formulário é apenas para consulta.</p>
+        <p>Este formulário está disponível apenas para consulta.</p>
     @endif
 </x-filament-panels::page>

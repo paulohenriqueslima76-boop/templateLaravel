@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
- * Gera o model, o controller e a migration de uma tabela cadastrada.
+ * Gera o model, o controller, a policy e a migration de uma tabela cadastrada.
  *
  * Os nomes viram código PHP, por isso são todos validados aqui, mesmo já tendo
  * passado pelo formulário.
@@ -50,6 +50,10 @@ class GerarArquivosDaTabela
             PastaDoModulo::arquivo($tabela->sigla, 'Models', $tabela->model) => $this->model($tabela, $campos),
             PastaDoModulo::arquivo($tabela->sigla, 'Controllers', $tabela->controller) => $this->controller($tabela),
         ];
+
+        if (($assunto = SincronizarPermissoes::assunto($tabela)) !== null) {
+            $arquivos[PastaDoModulo::arquivo($tabela->sigla, 'Policies', "{$tabela->model}Policy")] = $this->policy($tabela, $assunto);
+        }
 
         $migration = $this->migration($tabela, $campos);
         $nomeDaMigration = $this->nomeDaMigration($tabela);
@@ -350,6 +354,37 @@ class GerarArquivosDaTabela
             {
                 return {$tabela->model}::class;
             }
+        }
+
+        PHP;
+    }
+
+    private function policy(est_model_tabela $tabela, string $assunto): string
+    {
+        $metodos = collect(['viewAny' => 'ViewAny', 'view' => 'ViewAny', 'create' => 'Create', 'update' => 'Update', 'delete' => 'Delete'])
+            ->map(function (string $acao, string $metodo) use ($tabela, $assunto): string {
+                $registro = in_array($metodo, ['viewAny', 'create'], true) ? '' : ", {$tabela->model} \$registro";
+
+                return <<<PHP
+                    public function {$metodo}(User \$usuario{$registro}): bool
+                    {
+                        return \$usuario->can('{$acao}:{$assunto}');
+                    }
+                PHP;
+            })
+            ->implode("\n\n");
+
+        return <<<PHP
+        <?php
+
+        namespace App\Modulos\\{$tabela->sigla}\Policies;
+
+        use App\Modulos\\{$tabela->sigla}\Models\\{$tabela->model};
+        use Illuminate\Foundation\Auth\User;
+
+        class {$tabela->model}Policy
+        {
+        {$metodos}
         }
 
         PHP;

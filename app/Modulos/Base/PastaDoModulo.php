@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\File;
  */
 class PastaDoModulo
 {
-    public const TIPOS = ['Models', 'Controllers', 'Gerenciamentos', 'Formularios'];
+    public const TIPOS = ['Models', 'Controllers', 'Gerenciamentos', 'Formularios', 'Policies'];
 
     /** A sigla vira pasta e namespace. "base" é a pasta das classes comuns. */
     public static function siglaValida(string $sigla): bool

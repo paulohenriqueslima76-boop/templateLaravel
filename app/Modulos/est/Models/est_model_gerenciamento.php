@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Modulos\est\Models;
 
-use App\Modulos\Base\ModelBase;
 use App\Enums\Destino;
 use App\Modulos\Base\BaseGerenciamento;
+use App\Modulos\Base\ModelBase;
 use App\Modulos\Base\TemControllerDeTela;
+use App\Observers\TelaObserver;
 use Database\Factories\GerenciamentoFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -27,6 +29,7 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  * @property string $controller Classe filha de BaseGerenciamento.
  */
 #[Fillable(['tabela_id', 'nome', 'titulo', 'controller'])]
+#[ObservedBy(TelaObserver::class)]
 #[Table('est_gerenciamento')]
 #[UseFactory(GerenciamentoFactory::class)]
 class est_model_gerenciamento extends ModelBase

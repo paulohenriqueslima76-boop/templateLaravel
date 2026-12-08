@@ -81,6 +81,20 @@ Formulários de tabelas do próprio sistema são apenas para consulta.
 
 "Gerar arquivos" com **sobrescrever** apaga as funções que você escreveu no controller.
 
+## Permissões de tabelas e formulários
+
+Ao cadastrar, alterar ou excluir uma tabela ou um formulário, o Shield é atualizado sozinho no banco pai e no de cada empresa, conforme o destino da tabela. O `super_admin` recebe tudo; para os outros papéis, marque na aba de permissões personalizadas da tela de papéis.
+
+| Cadastro | Permissões | O que bloqueiam |
+|---|---|---|
+| Tabela | ver, criar, editar, excluir | ver: gerenciamento e menu; criar e editar: salvar no formulário |
+| Formulário | abrir | a tela do formulário |
+
+- Além delas, o papel precisa das páginas `PaginaGerenciamento` e `PaginaFormulario`.
+- **Gerar arquivos** cria também a policy em `app/Modulos/{sigla}/Policies`. As telas perguntam à policy, então você pode ajustar a regra nela.
+- As telas não têm botão próprio de excluir, e as funções dos seus botões não são bloqueadas sozinhas: confira nelas com `Gate::authorize('delete', $registro)`.
+- As tabelas do sistema continuam protegidas pelos resources do Filament.
+
 ## Barra de janelas
 
 No desktop (a partir de 1024px), o que é aberto pelo menu, por um ícone, pelo botão que abre formulário ou pela seta do FK vira uma **janela** na barra de baixo, e continua como estava enquanto você usa outra. A mesma tela pode ser aberta várias vezes (`Tabelas`, `Tabelas (2)`...). São no máximo 5 (o contador no canto direito mostra quantas há): a sexta fecha a mais antiga. Se a janela a fechar tem alterações não salvas, ela é mostrada com a pergunta **Salvar? Sim / Não / Cancelar**. No celular não há janelas: cada link só abre a tela.
@@ -99,7 +113,7 @@ app/Modulos/
 │   ├── Controllers/    est_controller_{tabela}
 │   ├── Gerenciamentos/ est_gerenciamento_{nome}
 │   ├── Formularios/    est_form_{gerenciamento}_{nome físico}
-│   └── Policies/       geradas pelo Shield
+│   └── Policies/       permissões de cada model
 └── {sigla}/            as mesmas pastas, para cada módulo criado
 ```
 
@@ -119,10 +133,9 @@ A sigla de uma tabela é a de um módulo: é a pasta dele que recebe os arquivos
 php artisan migrate --seed          # banco central + estrutura, telas, permissões e administrador
 php artisan tenants:migrate         # bancos de todas as empresas
 
-# Depois de criar um resource novo, gere policies e permissões:
-php artisan shield:generate --all --panel=admin                                    # central
-php artisan shield:generate --all --panel=app --option=policies                    # policies (código, compartilhado)
-php artisan tenants:run shield:generate --option="all=1" --option="panel=app" --option="option=permissions"   # permissões em cada empresa
+# Depois de criar um resource do Filament (código), gere a policy dele e sincronize:
+php artisan shield:generate --resource=NomeResource --panel=admin --option=policies   # sobrescreve a policy desse resource
+php artisan permissoes:sincronizar                                                    # permissões no banco pai e nas empresas
 
 php artisan shield:super-admin --panel=admin    # tornar um usuário central super_admin
 php artisan test

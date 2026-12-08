@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modulos\est\Models;
 
-use App\Modulos\Base\ModelBase;
 use App\Modulos\Base\BaseForm;
+use App\Modulos\Base\ModelBase;
 use App\Modulos\Base\TemControllerDeTela;
+use App\Observers\TelaObserver;
 use Database\Factories\FormularioFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -28,6 +30,7 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  * @property string $controller Classe filha de BaseForm.
  */
 #[Fillable(['gerenciamento_id', 'nome', 'nome_fisico', 'quantidade_colunas', 'controller'])]
+#[ObservedBy(TelaObserver::class)]
 #[Table('est_formulario')]
 #[UseFactory(FormularioFactory::class)]
 class est_model_formulario extends ModelBase

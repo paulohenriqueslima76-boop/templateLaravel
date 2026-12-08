@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace App\Modulos\est\Models;
 
-use App\Modulos\Base\ModelBase;
-use App\Modulos\Base\PastaDoModulo;
+use App\Actions\SincronizarPermissoes;
 use App\Enums\Destino;
 use App\Enums\TipoTabela;
 use App\Modulos\Base\ControllerBase;
+use App\Modulos\Base\ModelBase;
+use App\Modulos\Base\PastaDoModulo;
 use App\Observers\TabelaObserver;
 use Database\Factories\TabelaFactory;
+use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -18,6 +20,7 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Gate;
 use Stancl\Tenancy\Database\Concerns\CentralConnection;
 
 /**
@@ -63,6 +66,30 @@ class est_model_tabela extends ModelBase
     public function classeDoController(): string
     {
         return PastaDoModulo::classe($this->sigla, 'Controllers', $this->controller);
+    }
+
+    /**
+     * Se o usuário logado pode `viewAny`, `create` ou `update` nesta tabela.
+     * Pergunta à policy do model; sem o arquivo dela, à permissão direta.
+     */
+    public function permite(string $habilidade, ?ModelBase $registro = null): bool
+    {
+        // Tabelas do sistema são protegidas pelos resources delas.
+        if (($assunto = SincronizarPermissoes::assunto($this)) === null) {
+            return true;
+        }
+
+        $usuario = Filament::auth()->user();
+
+        if ($usuario === null) {
+            return false;
+        }
+
+        $classe = $this->classeDoModel();
+
+        return Gate::getPolicyFor($classe) === null
+            ? $usuario->can(ucfirst($habilidade).":{$assunto}")
+            : Gate::forUser($usuario)->allows($habilidade, $registro ?? $classe);
     }
 
     /**

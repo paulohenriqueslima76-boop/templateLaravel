@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Filament\Janelas;
+use App\Filament\ShieldDoSistema;
 use App\Http\Middleware\EnsureSessionBelongsToTenant;
 use App\Http\Responses\LoginResponse;
 use App\Policies\RolePolicy;
@@ -25,6 +26,8 @@ class AppServiceProvider extends ServiceProvider
             \Filament\Auth\Http\Responses\Contracts\LoginResponse::class,
             LoginResponse::class,
         );
+
+        $this->app->scoped('filament-shield', fn (): ShieldDoSistema => new ShieldDoSistema);
     }
 
     /**

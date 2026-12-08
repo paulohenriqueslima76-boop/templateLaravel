@@ -7,6 +7,7 @@ use App\Actions\GerarControllerDaTela;
 use App\Enums\Destino;
 use App\Enums\TipoCampo;
 use App\Exceptions\GeracaoDeArquivosException;
+use App\Models\User;
 use App\Modulos\Base\PastaDoModulo;
 use App\Modulos\est\Models\est_model_campo;
 use App\Modulos\est\Models\est_model_formulario;
@@ -19,6 +20,7 @@ use App\Modulos\ts\Models\ts_model_cidade;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
+use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 class GerarArquivosDaTabelaTest extends TestCase
@@ -57,7 +59,7 @@ class GerarArquivosDaTabelaTest extends TestCase
         app(GerarArquivosDaTabela::class)->handle($cidade);
         $resultado = app(GerarArquivosDaTabela::class)->handle($cliente);
 
-        $this->assertCount(3, $resultado['criados']);
+        $this->assertCount(4, $resultado['criados']);
 
         foreach (File::glob(database_path('migrations/*.php')) as $migration) {
             (require $migration)->up();
@@ -74,6 +76,14 @@ class GerarArquivosDaTabelaTest extends TestCase
         $this->assertTrue($salvo->refresh()->ATIVO);
         $this->assertSame('Maria', $salvo->traducao());
         $this->assertSame('Recife', $salvo->cidade->traducao());
+
+        // A policy gerada responde pelas permissões da tabela.
+        require config('modulos.pasta').'/ts/Policies/ts_model_clientePolicy.php';
+        $usuario = User::factory()->create();
+        $this->assertFalse($usuario->can('update', $salvo));
+
+        $usuario->givePermissionTo(Permission::findByName('Update:TsModelCliente', 'web'));
+        $this->assertTrue($usuario->can('update', $salvo));
     }
 
     public function test_foreign_key_to_another_field_makes_it_unique_and_is_enforced(): void

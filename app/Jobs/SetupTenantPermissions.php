@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Actions\SincronizarPermissoes;
 use Filament\Facades\Filament;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -19,8 +20,7 @@ use Stancl\Tenancy\Contracts\TenantWithDatabase;
  * e o papel `super_admin` (guard `tenant`) com todas elas.
  *
  * Roda na criação da empresa (TenancyServiceProvider). Para atualizar empresas
- * existentes depois de criar novos resources:
- *   php artisan tenants:run shield:generate --option="all=1" --option="panel=app" --option="option=permissions"
+ * existentes depois de criar novos resources: php artisan permissoes:sincronizar
  */
 class SetupTenantPermissions implements ShouldQueue
 {
@@ -46,6 +46,9 @@ class SetupTenantPermissions implements ShouldQueue
                     '--panel' => 'app',
                     '--option' => 'permissions',
                 ]);
+
+                // Tabelas e formulários cadastrados antes da empresa.
+                app(SincronizarPermissoes::class)->noBancoAtual();
             });
         } finally {
             Once::flush();

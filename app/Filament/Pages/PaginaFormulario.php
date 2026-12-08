@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Pages;
 
 use App\Actions\ExecutarBotao;
+use App\Actions\SincronizarPermissoes;
 use App\Enums\TipoComponente;
 use App\Exceptions\ExecucaoDeBotaoException;
 use App\Filament\Concerns\MontaBotoesDoTopo;
@@ -17,6 +18,7 @@ use App\Modulos\est\Models\est_model_formulario_grupo_campo;
 use App\Modulos\est\Models\est_model_formulario_tab;
 use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Actions\Action;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\Field;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -72,6 +74,7 @@ class PaginaFormulario extends Page
 
         abort_if($this->formulario === null || $this->formulario->gerenciamento->motivoIndisponivel() !== null, 404);
         abort_if($registro !== null && $this->registro() === null, 404);
+        abort_unless($this->podeAbrir(), 403);
 
         $this->preencher();
     }
@@ -94,11 +97,30 @@ class PaginaFormulario extends Page
     }
 
     /**
+     * Exige a permissão do formulário e a de ver a tabela, ou a de criar quando
+     * é um registro novo.
+     */
+    private function podeAbrir(): bool
+    {
+        $tabela = $this->formulario->gerenciamento->tabela;
+
+        return $tabela->padrao || (
+            Filament::auth()->user()->can(SincronizarPermissoes::doFormulario($this->formularioId))
+            && $tabela->permite($this->registroId === null ? 'create' : 'viewAny')
+        );
+    }
+
+    /**
      * As tabelas do próprio sistema têm telas próprias, com as validações delas.
+     * Nas outras, depende da permissão de criar ou editar.
      */
     public function somenteLeitura(): bool
     {
-        return $this->formulario->gerenciamento->tabela->padrao;
+        $tabela = $this->formulario->gerenciamento->tabela;
+
+        return $tabela->padrao || ! ($this->registroId === null
+            ? $tabela->permite('create')
+            : $tabela->permite('update', $this->registro()));
     }
 
     public function urlDoGerenciamento(): string
